@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DockerWinServer.App/DockerWinServer.App.csproj" />
+    <Project Path="src/DockerWinServer.Core/DockerWinServer.Core.csproj" />
+  </Folder>
+</Solution>

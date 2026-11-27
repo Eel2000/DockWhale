@@ -1,0 +1,280 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DockerWinServer.App.ViewModels"
+        xmlns:core="using:DockerWinServer.Core"
+        x:Class="DockerWinServer.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Docker for Windows Server"
+        Width="1100" Height="700" MinWidth="820" MinHeight="520">
+
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#18808080" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+        <Style Selector="TextBlock.h">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Ellipse.dot">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Fill" Value="#8A8A8A" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Ellipse.dot.on">
+            <Setter Property="Fill" Value="#2EA043" />
+        </Style>
+        <Style Selector="TextBlock.icon">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.icon.ok"><Setter Property="Foreground" Value="#2EA043" /></Style>
+        <Style Selector="TextBlock.icon.warn"><Setter Property="Foreground" Value="#D29922" /></Style>
+        <Style Selector="TextBlock.icon.err"><Setter Property="Foreground" Value="#F85149" /></Style>
+        <Style Selector="StackPanel.toolbar > Button">
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+    </Window.Styles>
+
+    <Grid>
+    <DockPanel>
+        <!-- Top bar -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,12,16,8">
+            <TextBlock Text="Docker for Windows Server" Classes="h" VerticalAlignment="Center" Margin="0,0,16,0" />
+            <TextBox Grid.Column="1" Text="{Binding Endpoint}" PlaceholderText="npipe://./pipe/docker_engine" />
+            <Button Grid.Column="2" Content="Connect" Command="{Binding ConnectCommand}" Margin="8,0" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" />
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3"
+                     IsVisible="{Binding IsBusy}" />
+
+        <Border DockPanel.Dock="Top" Margin="16,0,16,8" Classes="card" Background="#33F85149"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+        </Border>
+
+        <TabControl Margin="8,0,8,8">
+            <!-- Dashboard -->
+            <TabItem Header="Dashboard">
+                <ScrollViewer>
+                    <StackPanel Spacing="16" Margin="8">
+                        <Border Classes="card">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Engine" Classes="h" />
+                                    <Button Grid.Column="1" Content="Run setup again" Command="{Binding ShowSetupCommand}" />
+                                </Grid>
+                                <TextBlock Text="Not connected to a Docker engine." Classes="muted"
+                                           IsVisible="{Binding !IsConnected}" />
+                                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                                      IsVisible="{Binding IsConnected}">
+                                    <TextBlock Text="Version" Classes="muted" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Engine.Version}" />
+                                    <TextBlock Grid.Row="1" Text="API version" Classes="muted" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Engine.ApiVersion}" />
+                                    <TextBlock Grid.Row="2" Text="Engine OS" Classes="muted" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Engine.OperatingSystem}" />
+                                    <TextBlock Grid.Row="3" Text="Default isolation" Classes="muted" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Engine.Isolation}" />
+                                    <TextBlock Grid.Row="4" Text="Containers" Classes="muted" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1">
+                                        <Run Text="{Binding Engine.ContainersRunning}" /> running of
+                                        <Run Text="{Binding Engine.ContainersTotal}" />
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="5" Text="Images" Classes="muted" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Engine.Images}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Host readiness" Classes="h" />
+                                        <TextBlock Classes="muted">
+                                            <Run Text="Host OS build" />
+                                            <Run Text="{Binding HostVersion}" />
+                                            <Run Text="· container images must match this build for process isolation" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Re-check" Command="{Binding RunChecksCommand}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Checks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="core:ReadinessCheck">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+                                                <TextBlock Text="{Binding Icon}" Classes="icon"
+                                                           Classes.ok="{Binding IsOk}"
+                                                           Classes.warn="{Binding IsWarning}"
+                                                           Classes.err="{Binding IsError}" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock>
+                                                        <Run Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <Run Text="—" />
+                                                        <Run Text="{Binding Detail}" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Fix}" Classes="muted" FontStyle="Italic"
+                                                               TextWrapping="Wrap" IsVisible="{Binding HasFix}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Containers -->
+            <TabItem Header="Containers">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,8">
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                        <Button Content="Start" Command="{Binding StartContainerCommand}" />
+                        <Button Content="Stop" Command="{Binding StopContainerCommand}" />
+                        <Button Content="Restart" Command="{Binding RestartContainerCommand}" />
+                        <Button Content="Remove" Command="{Binding RemoveContainerCommand}" />
+                    </StackPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="24,1.3*,1.6*,90,1.6*,1.4*" Margin="8,0,8,4" Opacity="0.65">
+                        <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="Image" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="State" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Status" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="Ports" FontWeight="SemiBold" />
+                    </Grid>
+                    <ListBox ItemsSource="{Binding Containers}" SelectedItem="{Binding SelectedContainer}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:ContainerItem">
+                                <Grid ColumnDefinitions="24,1.3*,1.6*,90,1.6*,1.4*">
+                                    <Ellipse Classes="dot" Classes.on="{Binding IsRunning}" HorizontalAlignment="Left" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Image}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding State}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Ports}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Images -->
+            <TabItem Header="Images">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,8">
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                        <Button Content="Remove" Command="{Binding RemoveImageCommand}" />
+                    </StackPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*,1.2*,100,1.4*" Margin="8,0,8,4" Opacity="0.65">
+                        <TextBlock Text="Repository" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Tag" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="Image ID" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="Size" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Created" FontWeight="SemiBold" />
+                    </Grid>
+                    <ListBox ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:ImageItem">
+                                <Grid ColumnDefinitions="2*,*,1.2*,100,1.4*">
+                                    <TextBlock Text="{Binding Repository}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Tag}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding ShortId}" FontFamily="Consolas" />
+                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Created, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+
+    <!-- First-run / engine setup wizard (covers the whole window) -->
+    <Border IsVisible="{Binding Setup.IsVisible}"
+            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="600" Margin="24,48" Spacing="16" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Setup.Headline}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Setup.Message}" TextWrapping="Wrap" Opacity="0.85" />
+
+                <!-- Detecting -->
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding Setup.IsDetecting}" />
+
+                <!-- What was found -->
+                <Border Classes="card" IsVisible="{Binding Setup.IsChoose}">
+                    <ItemsControl ItemsSource="{Binding Setup.Details}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <!-- Choose: a Docker engine already exists -->
+                <StackPanel Spacing="8" IsVisible="{Binding Setup.IsChoose}">
+                    <StackPanel Spacing="8" IsVisible="{Binding Setup.HasExisting}">
+                        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{Binding Setup.UseExistingLabel}" Command="{Binding Setup.UseExistingCommand}" />
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="Connect to a different engine (skip setup)" Command="{Binding Setup.SkipCommand}" />
+                    </StackPanel>
+                    <!-- Choose: nothing found -->
+                    <StackPanel Spacing="8" IsVisible="{Binding Setup.HasNoEngine}">
+                        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="Install Docker Engine for me" Command="{Binding Setup.InstallCommand}" />
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="I'll set it up myself / connect to another server" Command="{Binding Setup.SkipCommand}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Installing -->
+                <StackPanel Spacing="8" IsVisible="{Binding Setup.IsInstalling}">
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Setup.Percent}"
+                                 IsIndeterminate="{Binding Setup.IsIndeterminate}" />
+                    <TextBlock Text="{Binding Setup.StepText}" TextWrapping="Wrap" />
+                    <Border Classes="card" MaxHeight="160">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Setup.Log}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{Binding}" Classes="muted" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <Button Content="Cancel" Command="{Binding Setup.CancelInstallCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- Done / Failed -->
+                <Button Classes="accent" Content="Continue" Command="{Binding Setup.ContinueCommand}"
+                        IsVisible="{Binding Setup.IsDone}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <StackPanel Spacing="8" IsVisible="{Binding Setup.IsFailed}">
+                    <Button Classes="accent" Content="Try again" Command="{Binding Setup.RetryCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <Button Content="Skip setup" Command="{Binding Setup.SkipCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+    </Grid>
+</Window>

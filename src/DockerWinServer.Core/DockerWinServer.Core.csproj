@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Docker.DotNet.Enhanced" Version="4.4.1" />
+    <PackageReference Include="Docker.DotNet.Enhanced.NativeHttp" Version="4.4.1" />
+    <PackageReference Include="Docker.DotNet.Enhanced.NPipe" Version="4.4.1" />
+    <PackageReference Include="System.Reactive" Version="7.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>
