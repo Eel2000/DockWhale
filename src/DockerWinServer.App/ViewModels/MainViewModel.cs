@@ -8,6 +8,7 @@ using AsyncAwaitBestPractices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DockerWinServer.Core;
+using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
@@ -22,6 +23,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Endpoint = _settings.Endpoint ?? DockerService.ResolveDefaultEndpoint();
         HostVersion = HostReadiness.HostOsVersion();
+        Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
 
         Setup.Finished += OnSetupFinished;
         // Show the wizard immediately on first run so the main UI never flashes before it.
@@ -29,11 +31,15 @@ public partial class MainViewModel : ViewModelBase
 
         // continueOnCapturedContext: true keeps onException on the UI thread so it can touch bindable properties.
         InitializeAsync().SafeFireAndForget(
-            onException: ex => ErrorMessage = $"Startup failed: {ex.Message}",
+            onException: ex => ErrorMessage = Strings.Error_StartupFailed.Fmt(ex.Message),
             continueOnCapturedContext: true);
     }
 
     public SetupViewModel Setup { get; } = new();
+    public ComposeViewModel Compose { get; }
+
+    /// <summary>Index of the selected tab: 0 Dashboard, 1 Containers, 2 Stacks, 3 Images.</summary>
+    [ObservableProperty] public partial int SelectedTab { get; set; }
 
     public ObservableCollection<ContainerItem> Containers { get; } = [];
     public ObservableCollection<ImageItem> Images { get; } = [];
@@ -41,10 +47,12 @@ public partial class MainViewModel : ViewModelBase
 
     public string HostVersion { get; }
 
+    public string ReadinessSubtitle => Strings.Readiness_Subtitle.Fmt(HostVersion);
+
     [ObservableProperty] public partial string Endpoint { get; set; } = "";
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial bool IsConnected { get; set; }
-    [ObservableProperty] public partial string StatusText { get; set; } = "Not connected";
+    [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
     [ObservableProperty] public partial EngineInfo? Engine { get; set; }
 
@@ -67,6 +75,7 @@ public partial class MainViewModel : ViewModelBase
         {
             await RunChecksAsync();
             await ConnectAsync();
+            await RunStartupActionsAsync();
             return;
         }
 
@@ -84,7 +93,7 @@ public partial class MainViewModel : ViewModelBase
             _settings.Save();
         }
 
-        Func<Task> next = async () => { await RunChecksAsync(); await ConnectAsync(); };
+        Func<Task> next = async () => { await RunChecksAsync(); await ConnectAsync(); await RunStartupActionsAsync(); };
         next().SafeFireAndForget(
             onException: ex => ErrorMessage = ex.Message,
             continueOnCapturedContext: true);
@@ -93,12 +102,26 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private Task ShowSetupAsync() => Setup.StartAsync();
 
+    /// <summary>Actions requested on the command line, e.g. after a UAC relaunch for "Install Docker Compose".</summary>
+    private async Task RunStartupActionsAsync()
+    {
+        if (!Environment.GetCommandLineArgs().Contains(ComposeViewModel.InstallArgument)) return;
+        SelectedTab = 2;
+        await Compose.InstallCommand.ExecuteAsync(null);
+    }
+
     [RelayCommand]
     private async Task RunChecksAsync()
     {
         var results = await Task.Run(HostReadiness.Run);
+        await Compose.DetectAsync();
+
         Checks.Clear();
         foreach (var c in results) Checks.Add(c);
+        Checks.Add(Compose.Info is { Available: true } info
+            ? new ReadinessCheck(Strings.Readiness_Compose_Name, CheckStatus.Ok, Strings.Readiness_Compose_Ok.Fmt(info.Version))
+            : new ReadinessCheck(Strings.Readiness_Compose_Name, CheckStatus.Warning,
+                Strings.Readiness_Compose_Missing, Strings.Readiness_Compose_Fix));
         OnPropertyChanged(nameof(HasProblems));
     }
 
@@ -107,14 +130,15 @@ public partial class MainViewModel : ViewModelBase
     {
         await Guard(async () =>
         {
-            StatusText = "Connecting…";
+            StatusText = Strings.Status_Connecting;
             try
             {
                 await _docker.ConnectAsync(Endpoint);
                 IsConnected = true;
                 await LoadAllAsync();
-                StatusText = $"Connected · Docker {Engine?.Version}";
+                StatusText = Strings.Status_Connected.Fmt(Engine?.Version);
                 StartLiveUpdates();
+                await Compose.ReloadAsync();
             }
             catch
             {
@@ -123,10 +147,10 @@ public partial class MainViewModel : ViewModelBase
                 Engine = null;
                 Containers.Clear();
                 Images.Clear();
-                StatusText = "Not connected";
+                StatusText = Strings.Status_NotConnected;
                 throw;
             }
-        }, friendlyPrefix: "Could not connect to the Docker engine. Check the Dashboard for host readiness. ");
+        }, describeError: ex => Strings.Error_ConnectFailed.Fmt(ex.Message));
     }
 
     [RelayCommand]
@@ -158,7 +182,11 @@ public partial class MainViewModel : ViewModelBase
     private async Task ReloadSilentlyAsync()
     {
         if (IsBusy || !IsConnected) return; // user-triggered actions reload on completion themselves
-        try { await LoadAllAsync(); }
+        try
+        {
+            await LoadAllAsync();
+            if (!Compose.IsBusy) await Compose.ReloadAsync();
+        }
         catch { /* transient (engine restarting); the next event or reconnect will refresh */ }
     }
 
@@ -217,7 +245,7 @@ public partial class MainViewModel : ViewModelBase
         });
     }
 
-    private async Task Guard(Func<Task> work, string friendlyPrefix = "")
+    private async Task Guard(Func<Task> work, Func<Exception, string>? describeError = null)
     {
         if (IsBusy) return;
         IsBusy = true;
@@ -228,7 +256,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = friendlyPrefix + ex.Message;
+            ErrorMessage = describeError?.Invoke(ex) ?? ex.Message;
         }
         finally
         {

@@ -8,6 +8,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DockerWinServer.Core;
+using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
@@ -53,14 +54,14 @@ public partial class SetupViewModel : ViewModelBase
     public bool HasExisting => Detection?.HasExistingEngine == true;
     public bool HasNoEngine => Detection is not null && !Detection.HasExistingEngine;
     public string UseExistingLabel => Detection?.ServiceStopped == true
-        ? "Start it and use it"
-        : "Use the existing Docker";
+        ? Strings.Setup_StartAndUse
+        : Strings.Setup_UseExisting;
 
     public async Task StartAsync(bool installImmediately = false)
     {
         Phase = SetupPhase.Detecting;
-        Headline = "Setting up Docker";
-        Message = "Looking for an existing Docker engine on this server…";
+        Headline = Strings.Setup_Headline_Working;
+        Message = Strings.Setup_Detecting;
         Details.Clear();
 
         EngineDetection detection;
@@ -70,7 +71,7 @@ public partial class SetupViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Fail("Could not inspect this server: " + ex.Message);
+            Fail(Strings.Setup_InspectFailed.Fmt(ex.Message));
             return;
         }
 
@@ -89,24 +90,23 @@ public partial class SetupViewModel : ViewModelBase
         Details.Clear();
         if (d.HasExistingEngine)
         {
-            Headline = "Docker is already on this server";
-            Message = "Do you want to use it, or connect somewhere else?";
+            Headline = Strings.Setup_Found_Headline;
+            Message = Strings.Setup_Found_Question;
             if (d.ServiceInstalled)
-                Details.Add($"Docker service: {d.ServiceStatus}" + (d.EngineVersion is null ? "" : $" — {d.EngineVersion}"));
-            if (d.ServiceBinaryPath is not null) Details.Add("Engine: " + d.ServiceBinaryPath);
-            if (d.DockerDesktopDetected) Details.Add("Docker Desktop was detected on this machine.");
-            Details.Add(d.PipeAvailable ? "The Docker API pipe is available." : "The Docker API pipe is not available yet.");
+                Details.Add(d.EngineVersion is null
+                    ? Strings.Setup_Detail_Service.Fmt(d.ServiceStatus)
+                    : Strings.Setup_Detail_ServiceVersion.Fmt(d.ServiceStatus, d.EngineVersion));
+            if (d.ServiceBinaryPath is not null) Details.Add(Strings.Setup_Detail_Engine.Fmt(d.ServiceBinaryPath));
+            if (d.DockerDesktopDetected) Details.Add(Strings.Setup_Detail_Desktop);
+            Details.Add(d.PipeAvailable ? Strings.Setup_Detail_PipeOk : Strings.Setup_Detail_PipeNo);
         }
         else
         {
-            Headline = "No Docker engine found";
-            Message = "I can install the free Docker Engine for you and turn on the Windows Containers feature. " +
-                      "This needs administrator rights and may require a restart.";
-            Details.Add(d.ContainersFeatureLikely
-                ? "Windows container support looks present."
-                : "Windows container support is not enabled yet.");
-            Details.Add("Source: download.docker.com (official Docker static binaries, over HTTPS).");
-            Details.Add($"Installs to: {EngineInstaller.InstallDir}");
+            Headline = Strings.Setup_None_Headline;
+            Message = Strings.Setup_None_Question;
+            Details.Add(d.ContainersFeatureLikely ? Strings.Setup_Detail_ContainersOk : Strings.Setup_Detail_ContainersNo);
+            Details.Add(Strings.Setup_Detail_Source);
+            Details.Add(Strings.Setup_Detail_InstallsTo.Fmt(EngineInstaller.InstallDir));
         }
     }
 
@@ -123,7 +123,7 @@ public partial class SetupViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                Message = "Could not start the Docker service (administrator rights may be required): " + ex.Message;
+                Message = Strings.Setup_ServiceStartFailed.Fmt(ex.Message);
                 return;
             }
         }
@@ -135,11 +135,11 @@ public partial class SetupViewModel : ViewModelBase
     {
         if (!Elevation.IsAdministrator())
         {
-            Message = "Windows will ask for permission to continue as administrator…";
+            Message = Strings.Setup_Elevating;
             if (Elevation.RestartElevated(InstallArgument))
                 (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
             else
-                Message = "Administrator permission was declined, so the engine was not installed.";
+                Message = Strings.Setup_ElevationDeclined;
             return;
         }
         await RunInstallAsync();
@@ -150,7 +150,7 @@ public partial class SetupViewModel : ViewModelBase
         Log.Clear();
         Percent = 0;
         IsIndeterminate = true;
-        Headline = "Installing Docker Engine";
+        Headline = Strings.Setup_Installing_Headline;
         Phase = SetupPhase.Installing;
         _installCts = new CancellationTokenSource();
 
@@ -169,7 +169,7 @@ public partial class SetupViewModel : ViewModelBase
         if (!result.Success) { Fail(result.Message); return; }
 
         RebootRequired = result.RebootRequired;
-        Headline = result.RebootRequired ? "Restart required" : "Docker is ready";
+        Headline = result.RebootRequired ? Strings.Setup_Restart_Headline : Strings.Setup_Ready_Headline;
         Message = result.Message;
         Phase = SetupPhase.Done;
     }
@@ -188,7 +188,7 @@ public partial class SetupViewModel : ViewModelBase
 
     private void Fail(string message)
     {
-        Headline = "Setup did not finish";
+        Headline = Strings.Setup_Failed_Headline;
         Message = message;
         Phase = SetupPhase.Failed;
     }

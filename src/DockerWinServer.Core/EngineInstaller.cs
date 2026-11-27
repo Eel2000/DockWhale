@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Runtime.Versioning;
 using System.ServiceProcess;
 using System.Text.RegularExpressions;
+using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.Core;
 
@@ -61,26 +62,24 @@ public sealed partial class EngineInstaller
         try
         {
             if (!Elevation.IsAdministrator())
-                return new(false, false, "Administrator rights are required to install the Docker Engine.");
+                return new(false, false, Strings.EngineInstall_NeedAdmin);
 
             // 1. Windows Containers feature
-            progress.Report(new("Enabling the Windows Containers feature…"));
+            progress.Report(new(Strings.EngineInstall_EnablingContainers));
             if (await EnableContainersFeatureAsync(ct))
-                return new(true, true,
-                    "The Windows Containers feature was enabled, but Windows must restart before the engine can be installed. " +
-                    "Restart this server, then open this app again to finish.");
+                return new(true, true, Strings.EngineInstall_RestartRequired);
 
             // 2. Download
-            progress.Report(new("Looking up the latest Docker Engine release…"));
+            progress.Report(new(Strings.EngineInstall_LookingUp));
             var index = await Http.GetStringAsync(IndexUrl, ct);
             var zipName = PickLatestZip(index)
-                          ?? throw new InvalidOperationException("Could not find a Docker Engine download at " + IndexUrl);
+                          ?? throw new InvalidOperationException(Strings.EngineInstall_NoDownload.Fmt(IndexUrl));
 
             tempZip = Path.Combine(Path.GetTempPath(), $"dws-{Guid.NewGuid():N}.zip");
             await DownloadAsync(IndexUrl + zipName, tempZip, zipName, progress, ct);
 
             // 3. Extract + copy
-            progress.Report(new("Installing files to " + InstallDir + "…"));
+            progress.Report(new(Strings.EngineInstall_CopyingFiles.Fmt(InstallDir)));
             tempDir = Path.Combine(Path.GetTempPath(), $"dws-{Guid.NewGuid():N}");
             ZipFile.ExtractToDirectory(tempZip, tempDir);
             var source = Path.Combine(tempDir, "docker");
@@ -91,16 +90,16 @@ public sealed partial class EngineInstaller
             AddToMachinePath(InstallDir);
 
             // 4. Access control + daemon config
-            progress.Report(new($"Creating the '{UsersGroup}' group and daemon configuration…"));
+            progress.Report(new(Strings.EngineInstall_ConfiguringAccess.Fmt(UsersGroup)));
             await ConfigureAccessAsync(progress, ct);
 
             // 5. Register + start the service
-            progress.Report(new("Registering the Docker service…"));
+            progress.Report(new(Strings.EngineInstall_Registering));
             var dockerd = Path.Combine(InstallDir, "dockerd.exe");
-            var (code, _, err) = await ProcessRunner.RunAsync(dockerd, "--register-service", ct, TimeSpan.FromMinutes(1));
-            if (code != 0) throw new InvalidOperationException($"dockerd --register-service failed: {err.Trim()}");
+            var (code, _, err) = await ProcessRunner.RunAsync(dockerd, ["--register-service"], ct, TimeSpan.FromMinutes(1));
+            if (code != 0) throw new InvalidOperationException(Strings.EngineInstall_RegisterFailed.Fmt(err.Trim()));
 
-            progress.Report(new("Starting the Docker service…"));
+            progress.Report(new(Strings.EngineInstall_Starting));
             using (var sc = new ServiceController(EngineDetector.ServiceName))
             {
                 sc.Start();
@@ -108,16 +107,14 @@ public sealed partial class EngineInstaller
             }
 
             // 6. Verify
-            progress.Report(new("Verifying the engine responds…"));
+            progress.Report(new(Strings.EngineInstall_Verifying));
             await VerifyAsync(ct);
 
-            return new(true, false,
-                "Docker Engine is installed and running. If your own account was just added to the " +
-                $"'{UsersGroup}' group, sign out and back in so non-administrator sessions can use it.");
+            return new(true, false, Strings.EngineInstall_Done.Fmt(UsersGroup));
         }
         catch (OperationCanceledException)
         {
-            return new(false, false, "Installation was cancelled.");
+            return new(false, false, Strings.Installer_Cancelled);
         }
         catch (Exception ex)
         {
@@ -145,7 +142,7 @@ public sealed partial class EngineInstaller
             """;
         var (code, output, error) = await ProcessRunner.PowerShellAsync(script, ct);
         if (code != 0)
-            throw new InvalidOperationException("Could not enable the Containers feature: " + (error.Length > 0 ? error.Trim() : output.Trim()));
+            throw new InvalidOperationException(Strings.EngineInstall_FeatureFailed.Fmt(error.Length > 0 ? error.Trim() : output.Trim()));
         return output.Contains("RESTART", StringComparison.Ordinal);
     }
 
@@ -169,8 +166,10 @@ public sealed partial class EngineInstaller
             {
                 lastReport = DateTime.UtcNow;
                 var pct = total is > 0 ? done * 100.0 / total : null;
-                progress.Report(new($"Downloading {label}… {ImageItem.FormatSize(done)}" +
-                                    (total is > 0 ? $" of {ImageItem.FormatSize(total.Value)}" : ""), pct));
+                var text = total is > 0
+                    ? Strings.Installer_DownloadOf.Fmt(label, ImageItem.FormatSize(done), ImageItem.FormatSize(total.Value))
+                    : Strings.Installer_Download.Fmt(label, ImageItem.FormatSize(done));
+                progress.Report(new(text, pct));
             }
         }
     }
@@ -202,7 +201,7 @@ public sealed partial class EngineInstaller
             """;
         var (code, output, error) = await ProcessRunner.PowerShellAsync(script, ct);
         if (code != 0)
-            progress.Report(new($"Warning: could not set up the '{UsersGroup}' group ({(error.Length > 0 ? error.Trim() : output.Trim())}). Only administrators will be able to use Docker."));
+            progress.Report(new(Strings.EngineInstall_GroupWarning.Fmt(UsersGroup, error.Length > 0 ? error.Trim() : output.Trim())));
     }
 
     private static async Task VerifyAsync(CancellationToken ct)
@@ -222,7 +221,7 @@ public sealed partial class EngineInstaller
                 await Task.Delay(1000, ct);
             }
         }
-        throw new InvalidOperationException("The Docker service started but the engine did not respond: " + last?.Message);
+        throw new InvalidOperationException(Strings.EngineInstall_NotResponding.Fmt(last?.Message));
     }
 
     private static void TryDelete(string? path)

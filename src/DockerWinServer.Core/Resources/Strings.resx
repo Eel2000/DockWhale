@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Central, neutral (English) user-facing strings. Conventions:
+    * Key = Area_Element_Purpose, e.g. Setup_Btn_Install. Areas: App, Common, Tab, Status, Error, Dashboard,
+      Engine, Readiness, Col, Setup, Stacks, Compose, Installer.
+    * Whole sentences with {0}-style placeholders, never concatenated fragments (word order differs per language).
+    * Every parameterized entry has a <comment> naming each placeholder, for translators.
+    * Not localized: CLI commands, file paths, service names and other technical identifiers.
+    * To add a language, add Strings.<culture>.resx (e.g. Strings.fr.resx) with the same keys. No code changes.
+-->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- App / common -->
+  <data name="App_Title" xml:space="preserve"><value>Docker for Windows Server</value></data>
+  <data name="Common_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Common_Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Common_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Common_TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Common_Output" xml:space="preserve"><value>Output</value></data>
+  <data name="Common_LineSuccess" xml:space="preserve"><value>✔ {0}</value><comment>{0} = a success message shown in a log</comment></data>
+  <data name="Common_LineFailure" xml:space="preserve"><value>✖ {0}</value><comment>{0} = an error message shown in a log</comment></data>
+  <data name="Common_LineDone" xml:space="preserve"><value>✔ Done</value></data>
+
+  <!-- Tabs -->
+  <data name="Tab_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Tab_Containers" xml:space="preserve"><value>Containers</value></data>
+  <data name="Tab_Stacks" xml:space="preserve"><value>Stacks</value></data>
+  <data name="Tab_Images" xml:space="preserve"><value>Images</value></data>
+
+  <!-- Connection status and errors -->
+  <data name="Status_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>Connected · Docker {0}</value><comment>{0} = Docker engine version</comment></data>
+  <data name="Error_ConnectFailed" xml:space="preserve"><value>Could not connect to the Docker engine. Check the Dashboard for host readiness. {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="Error_StartupFailed" xml:space="preserve"><value>Startup failed: {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="Error_NotConnected" xml:space="preserve"><value>Not connected to a Docker engine.</value></data>
+  <data name="Error_PipeMissing" xml:space="preserve"><value>The Docker engine is not running ({0} does not exist). Start the 'docker' service, or install the engine first.</value><comment>{0} = named pipe path</comment></data>
+  <data name="Error_EngineTimeout" xml:space="preserve"><value>No response from the Docker engine at {0} within 10 seconds.</value><comment>{0} = engine endpoint</comment></data>
+  <data name="Error_ViewNotFound" xml:space="preserve"><value>View not found: {0}</value><comment>{0} = internal view name (developer-facing fallback)</comment></data>
+  <data name="Error_ProcessFailed" xml:space="preserve"><value>The command failed with exit code {0}. {1}</value><comment>{0} = exit code, {1} = last lines of output (may be empty)</comment></data>
+
+  <!-- Dashboard / engine info -->
+  <data name="Dashboard_Engine_Title" xml:space="preserve"><value>Engine</value></data>
+  <data name="Dashboard_RunSetupAgain" xml:space="preserve"><value>Run setup again</value></data>
+  <data name="Dashboard_Engine_NotConnected" xml:space="preserve"><value>Not connected to a Docker engine.</value></data>
+  <data name="Engine_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Engine_ApiVersion" xml:space="preserve"><value>API version</value></data>
+  <data name="Engine_Os" xml:space="preserve"><value>Engine OS</value></data>
+  <data name="Engine_Isolation" xml:space="preserve"><value>Default isolation</value></data>
+  <data name="Engine_Containers" xml:space="preserve"><value>Containers</value></data>
+  <data name="Engine_Images" xml:space="preserve"><value>Images</value></data>
+  <data name="Engine_ContainersSummary" xml:space="preserve"><value>{0} running of {1}</value><comment>{0} = running containers, {1} = total containers</comment></data>
+
+  <!-- Host readiness -->
+  <data name="Readiness_Title" xml:space="preserve"><value>Host readiness</value></data>
+  <data name="Readiness_Subtitle" xml:space="preserve"><value>Host OS build {0} · container images must match this build for process isolation</value><comment>{0} = Windows build number</comment></data>
+  <data name="Readiness_Recheck" xml:space="preserve"><value>Re-check</value></data>
+  <data name="Readiness_Os_Name" xml:space="preserve"><value>Operating system</value></data>
+  <data name="Readiness_Os_Ok" xml:space="preserve"><value>{0} (build {1})</value><comment>{0} = product name, {1} = build number</comment></data>
+  <data name="Readiness_Os_TooOld" xml:space="preserve"><value>{0} (build {1}) is older than Windows Server 2019.</value><comment>{0} = product name, {1} = build number</comment></data>
+  <data name="Readiness_Os_TooOldFix" xml:space="preserve"><value>Windows containers need Windows Server 2019 or later.</value></data>
+  <data name="Readiness_Docker_Name" xml:space="preserve"><value>Docker Engine service</value></data>
+  <data name="Readiness_Docker_Fix" xml:space="preserve"><value>Install the Docker Engine and register the 'docker' service (dockerd --register-service).</value></data>
+  <data name="Readiness_Compute_Name" xml:space="preserve"><value>Host Compute Service (vmcompute)</value></data>
+  <data name="Readiness_Hns_Name" xml:space="preserve"><value>Host Network Service (hns)</value></data>
+  <data name="Readiness_Containers_Fix" xml:space="preserve"><value>Enable the 'Containers' Windows feature and reboot: Install-WindowsFeature Containers</value></data>
+  <data name="Readiness_Service_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Readiness_Service_NotRunning" xml:space="preserve"><value>Installed but {0}</value><comment>{0} = service state, e.g. Stopped</comment></data>
+  <data name="Readiness_Service_StartFix" xml:space="preserve"><value>Start it: Start-Service {0}</value><comment>{0} = service name (not translated)</comment></data>
+  <data name="Readiness_Service_NotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="Readiness_Pipe_Name" xml:space="preserve"><value>Docker API pipe</value></data>
+  <data name="Readiness_Pipe_Ok" xml:space="preserve"><value>{0} is available</value><comment>{0} = named pipe path</comment></data>
+  <data name="Readiness_Pipe_Missing" xml:space="preserve"><value>{0} not found</value><comment>{0} = named pipe path</comment></data>
+  <data name="Readiness_Pipe_Fix" xml:space="preserve"><value>Start the docker service, and make sure your account is in the 'docker-users' group (or is an administrator).</value></data>
+  <data name="Readiness_Compose_Name" xml:space="preserve"><value>Docker Compose</value></data>
+  <data name="Readiness_Compose_Ok" xml:space="preserve"><value>v{0}</value><comment>{0} = Compose version</comment></data>
+  <data name="Readiness_Compose_Missing" xml:space="preserve"><value>Not installed</value></data>
+  <data name="Readiness_Compose_Fix" xml:space="preserve"><value>Open the Stacks tab and choose “Install Docker Compose”.</value></data>
+
+  <!-- List column headers -->
+  <data name="Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Col_Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Col_State" xml:space="preserve"><value>State</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Col_Ports" xml:space="preserve"><value>Ports</value></data>
+  <data name="Col_Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="Col_Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Col_ImageId" xml:space="preserve"><value>Image ID</value></data>
+  <data name="Col_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Col_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Col_Stack" xml:space="preserve"><value>Stack</value></data>
+  <data name="Col_ComposeFile" xml:space="preserve"><value>Compose file</value></data>
+
+  <!-- Stacks tab -->
+  <data name="Stacks_Missing_Title" xml:space="preserve"><value>Docker Compose isn't installed</value></data>
+  <data name="Stacks_Missing_Body" xml:space="preserve"><value>Compose runs multi-container apps from a compose.yml file. I can install the official plugin from GitHub and verify its checksum first. This needs administrator rights.</value></data>
+  <data name="Stacks_Install" xml:space="preserve"><value>Install Docker Compose</value></data>
+  <data name="Stacks_Deploy" xml:space="preserve"><value>Deploy compose file…</value></data>
+  <data name="Stacks_Down" xml:space="preserve"><value>Down</value></data>
+
+  <!-- Compose behaviour -->
+  <data name="Compose_Status_Checking" xml:space="preserve"><value>Checking Docker Compose…</value></data>
+  <data name="Compose_Status_Version" xml:space="preserve"><value>Docker Compose v{0}</value><comment>{0} = Compose version</comment></data>
+  <data name="Compose_Status_Missing" xml:space="preserve"><value>Docker Compose isn't installed</value></data>
+  <data name="Compose_Elevating" xml:space="preserve"><value>Windows will ask for permission to continue as administrator…</value></data>
+  <data name="Compose_ElevationDeclined" xml:space="preserve"><value>Administrator permission was declined, so Docker Compose was not installed.</value></data>
+  <data name="Compose_PickTitle" xml:space="preserve"><value>Choose a compose file</value></data>
+  <data name="Compose_PickFilter" xml:space="preserve"><value>Compose files</value></data>
+  <data name="Compose_Detect_NoCli" xml:space="preserve"><value>The Docker CLI (docker.exe) was not found.</value></data>
+  <data name="Compose_Detect_NoPlugin" xml:space="preserve"><value>The 'docker compose' plugin is not installed.</value></data>
+
+  <!-- Installers (shared progress wording) -->
+  <data name="Installer_Cancelled" xml:space="preserve"><value>Installation was cancelled.</value></data>
+  <data name="Installer_Download" xml:space="preserve"><value>Downloading {0}… {1}</value><comment>{0} = what is downloaded, {1} = bytes received so far, e.g. 12 MB</comment></data>
+  <data name="Installer_DownloadOf" xml:space="preserve"><value>Downloading {0}… {1} of {2}</value><comment>{0} = what is downloaded, {1} = bytes received so far, {2} = total size</comment></data>
+  <data name="Installer_ComposeName" xml:space="preserve"><value>Docker Compose</value></data>
+
+  <data name="ComposeInstall_NeedAdmin" xml:space="preserve"><value>Administrator rights are required to install Docker Compose.</value></data>
+  <data name="ComposeInstall_FetchChecksum" xml:space="preserve"><value>Fetching the published checksum…</value></data>
+  <data name="ComposeInstall_ChecksumUnreadable" xml:space="preserve"><value>The release checksum file could not be read; refusing to install an unverified binary.</value></data>
+  <data name="ComposeInstall_Verifying" xml:space="preserve"><value>Verifying checksum…</value></data>
+  <data name="ComposeInstall_Mismatch" xml:space="preserve"><value>Checksum mismatch: the downloaded file does not match the published SHA-256. Nothing was installed.</value></data>
+  <data name="ComposeInstall_Installing" xml:space="preserve"><value>Installing to {0}…</value><comment>{0} = folder path</comment></data>
+  <data name="ComposeInstall_VerifyingRuns" xml:space="preserve"><value>Verifying the plugin runs…</value></data>
+  <data name="ComposeInstall_BinaryFailed" xml:space="preserve"><value>The Compose binary did not start: {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="ComposeInstall_InstalledNoCli" xml:space="preserve"><value>Docker Compose {0} was installed, but the Docker CLI was not found, so 'docker compose' isn't usable yet.</value><comment>{0} = Compose version</comment></data>
+  <data name="ComposeInstall_Installed" xml:space="preserve"><value>Docker Compose {0} is installed.</value><comment>{0} = Compose version</comment></data>
+
+  <data name="EngineInstall_NeedAdmin" xml:space="preserve"><value>Administrator rights are required to install the Docker Engine.</value></data>
+  <data name="EngineInstall_EnablingContainers" xml:space="preserve"><value>Enabling the Windows Containers feature…</value></data>
+  <data name="EngineInstall_RestartRequired" xml:space="preserve"><value>The Windows Containers feature was enabled, but Windows must restart before the engine can be installed. Restart this server, then open this app again to finish.</value></data>
+  <data name="EngineInstall_LookingUp" xml:space="preserve"><value>Looking up the latest Docker Engine release…</value></data>
+  <data name="EngineInstall_NoDownload" xml:space="preserve"><value>Could not find a Docker Engine download at {0}</value><comment>{0} = URL</comment></data>
+  <data name="EngineInstall_CopyingFiles" xml:space="preserve"><value>Installing files to {0}…</value><comment>{0} = folder path</comment></data>
+  <data name="EngineInstall_ConfiguringAccess" xml:space="preserve"><value>Creating the '{0}' group and daemon configuration…</value><comment>{0} = Windows group name (not translated)</comment></data>
+  <data name="EngineInstall_GroupWarning" xml:space="preserve"><value>Warning: could not set up the '{0}' group ({1}). Only administrators will be able to use Docker.</value><comment>{0} = group name, {1} = technical reason</comment></data>
+  <data name="EngineInstall_Registering" xml:space="preserve"><value>Registering the Docker service…</value></data>
+  <data name="EngineInstall_RegisterFailed" xml:space="preserve"><value>dockerd --register-service failed: {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="EngineInstall_Starting" xml:space="preserve"><value>Starting the Docker service…</value></data>
+  <data name="EngineInstall_Verifying" xml:space="preserve"><value>Verifying the engine responds…</value></data>
+  <data name="EngineInstall_NotResponding" xml:space="preserve"><value>The Docker service started but the engine did not respond: {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="EngineInstall_Done" xml:space="preserve"><value>Docker Engine is installed and running. If your own account was just added to the '{0}' group, sign out and back in so non-administrator sessions can use it.</value><comment>{0} = Windows group name (not translated)</comment></data>
+  <data name="EngineInstall_FeatureFailed" xml:space="preserve"><value>Could not enable the Containers feature: {0}</value><comment>{0} = technical reason</comment></data>
+
+  <!-- Setup wizard -->
+  <data name="Setup_Headline_Working" xml:space="preserve"><value>Setting up Docker</value></data>
+  <data name="Setup_Detecting" xml:space="preserve"><value>Looking for an existing Docker engine on this server…</value></data>
+  <data name="Setup_InspectFailed" xml:space="preserve"><value>Could not inspect this server: {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="Setup_Found_Headline" xml:space="preserve"><value>Docker is already on this server</value></data>
+  <data name="Setup_Found_Question" xml:space="preserve"><value>Do you want to use it, or connect somewhere else?</value></data>
+  <data name="Setup_Detail_Service" xml:space="preserve"><value>Docker service: {0}</value><comment>{0} = service state, e.g. Running</comment></data>
+  <data name="Setup_Detail_ServiceVersion" xml:space="preserve"><value>Docker service: {0} — {1}</value><comment>{0} = service state, {1} = engine version text</comment></data>
+  <data name="Setup_Detail_Engine" xml:space="preserve"><value>Engine: {0}</value><comment>{0} = path to dockerd.exe</comment></data>
+  <data name="Setup_Detail_Desktop" xml:space="preserve"><value>Docker Desktop was detected on this machine.</value></data>
+  <data name="Setup_Detail_PipeOk" xml:space="preserve"><value>The Docker API pipe is available.</value></data>
+  <data name="Setup_Detail_PipeNo" xml:space="preserve"><value>The Docker API pipe is not available yet.</value></data>
+  <data name="Setup_None_Headline" xml:space="preserve"><value>No Docker engine found</value></data>
+  <data name="Setup_None_Question" xml:space="preserve"><value>I can install the free Docker Engine for you and turn on the Windows Containers feature. This needs administrator rights and may require a restart.</value></data>
+  <data name="Setup_Detail_ContainersOk" xml:space="preserve"><value>Windows container support looks present.</value></data>
+  <data name="Setup_Detail_ContainersNo" xml:space="preserve"><value>Windows container support is not enabled yet.</value></data>
+  <data name="Setup_Detail_Source" xml:space="preserve"><value>Source: download.docker.com (official Docker static binaries, over HTTPS).</value></data>
+  <data name="Setup_Detail_InstallsTo" xml:space="preserve"><value>Installs to: {0}</value><comment>{0} = folder path</comment></data>
+  <data name="Setup_UseExisting" xml:space="preserve"><value>Use the existing Docker</value></data>
+  <data name="Setup_StartAndUse" xml:space="preserve"><value>Start it and use it</value></data>
+  <data name="Setup_ServiceStartFailed" xml:space="preserve"><value>Could not start the Docker service (administrator rights may be required): {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="Setup_Elevating" xml:space="preserve"><value>Windows will ask for permission to continue as administrator…</value></data>
+  <data name="Setup_ElevationDeclined" xml:space="preserve"><value>Administrator permission was declined, so the engine was not installed.</value></data>
+  <data name="Setup_Installing_Headline" xml:space="preserve"><value>Installing Docker Engine</value></data>
+  <data name="Setup_Restart_Headline" xml:space="preserve"><value>Restart required</value></data>
+  <data name="Setup_Ready_Headline" xml:space="preserve"><value>Docker is ready</value></data>
+  <data name="Setup_Failed_Headline" xml:space="preserve"><value>Setup did not finish</value></data>
+  <data name="Setup_Btn_ConnectElsewhere" xml:space="preserve"><value>Connect to a different engine (skip setup)</value></data>
+  <data name="Setup_Btn_Install" xml:space="preserve"><value>Install Docker Engine for me</value></data>
+  <data name="Setup_Btn_Manual" xml:space="preserve"><value>I'll set it up myself / connect to another server</value></data>
+  <data name="Setup_Btn_Skip" xml:space="preserve"><value>Skip setup</value></data>
+</root>

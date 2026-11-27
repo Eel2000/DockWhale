@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using DockerWinServer.App.ViewModels;
+using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App;
 
@@ -27,7 +28,7 @@ public class ViewLocator : IDataTemplate
             return (Control)Activator.CreateInstance(type)!;
         }
         
-        return new TextBlock { Text = "Not Found: " + name };
+        return new TextBlock { Text = Strings.Error_ViewNotFound.Fmt(name) };
     }
 
     public bool Match(object? data)

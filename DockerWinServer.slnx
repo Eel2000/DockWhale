@@ -3,4 +3,7 @@
     <Project Path="src/DockerWinServer.App/DockerWinServer.App.csproj" />
     <Project Path="src/DockerWinServer.Core/DockerWinServer.Core.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DockerWinServer.Tests/DockerWinServer.Tests.csproj" />
+  </Folder>
 </Solution>

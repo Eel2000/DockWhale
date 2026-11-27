@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using System.ServiceProcess;
+using DockerWinServer.Core.Resources;
 using Microsoft.Win32;
 
 namespace DockerWinServer.Core;
@@ -13,20 +14,16 @@ public static class HostReadiness
 {
     // Windows Server 2019 = 17763, 2022 = 20348, 2025 = 26100
     private const int MinSupportedBuild = 17763;
+    private const string PipePath = @"\\.\pipe\docker_engine";
 
-    public static IReadOnlyList<ReadinessCheck> Run()
-    {
-        var checks = new List<ReadinessCheck>();
-        checks.Add(CheckOsBuild());
-        checks.Add(CheckService("docker", "Docker Engine service",
-            "Install the Docker Engine and register the 'docker' service (dockerd --register-service)."));
-        checks.Add(CheckService("vmcompute", "Host Compute Service (vmcompute)",
-            "Enable the 'Containers' Windows feature and reboot: Install-WindowsFeature Containers"));
-        checks.Add(CheckService("hns", "Host Network Service (hns)",
-            "Enable the 'Containers' Windows feature and reboot: Install-WindowsFeature Containers"));
-        checks.Add(CheckPipe());
-        return checks;
-    }
+    public static IReadOnlyList<ReadinessCheck> Run() =>
+    [
+        CheckOsBuild(),
+        CheckService("docker", Strings.Readiness_Docker_Name, Strings.Readiness_Docker_Fix),
+        CheckService("vmcompute", Strings.Readiness_Compute_Name, Strings.Readiness_Containers_Fix),
+        CheckService("hns", Strings.Readiness_Hns_Name, Strings.Readiness_Containers_Fix),
+        CheckPipe(),
+    ];
 
     /// <summary>The host build number is what image os.version must match for process isolation.</summary>
     public static string HostOsVersion()
@@ -56,11 +53,10 @@ public static class HostReadiness
 
         var build = Environment.OSVersion.Version.Build;
         var version = HostOsVersion();
+        var name = Strings.Readiness_Os_Name;
         return build >= MinSupportedBuild
-            ? new("Operating system", CheckStatus.Ok, $"{product} (build {version})")
-            : new("Operating system", CheckStatus.Error,
-                $"{product} (build {version}) is older than Windows Server 2019.",
-                "Windows containers need Windows Server 2019 or later.");
+            ? new(name, CheckStatus.Ok, Strings.Readiness_Os_Ok.Fmt(product, version))
+            : new(name, CheckStatus.Error, Strings.Readiness_Os_TooOld.Fmt(product, version), Strings.Readiness_Os_TooOldFix);
     }
 
     private static ReadinessCheck CheckService(string serviceName, string label, string fix)
@@ -70,22 +66,21 @@ public static class HostReadiness
             using var sc = new ServiceController(serviceName);
             var status = sc.Status; // throws if the service does not exist
             return status == ServiceControllerStatus.Running
-                ? new(label, CheckStatus.Ok, "Running")
-                : new(label, CheckStatus.Warning, $"Installed but {status}",
-                    $"Start it: Start-Service {serviceName}");
+                ? new(label, CheckStatus.Ok, Strings.Readiness_Service_Running)
+                : new(label, CheckStatus.Warning, Strings.Readiness_Service_NotRunning.Fmt(status),
+                    Strings.Readiness_Service_StartFix.Fmt(serviceName));
         }
         catch (InvalidOperationException)
         {
-            return new(label, CheckStatus.Error, "Not installed", fix);
+            return new(label, CheckStatus.Error, Strings.Readiness_Service_NotInstalled, fix);
         }
     }
 
     private static ReadinessCheck CheckPipe()
     {
-        var exists = File.Exists(@"\\.\pipe\docker_engine");
-        return exists
-            ? new("Docker API pipe", CheckStatus.Ok, @"\\.\pipe\docker_engine is available")
-            : new("Docker API pipe", CheckStatus.Error, @"\\.\pipe\docker_engine not found",
-                "Start the docker service, and make sure your account is in the 'docker-users' group (or is an administrator).");
+        var name = Strings.Readiness_Pipe_Name;
+        return File.Exists(PipePath)
+            ? new(name, CheckStatus.Ok, Strings.Readiness_Pipe_Ok.Fmt(PipePath))
+            : new(name, CheckStatus.Error, Strings.Readiness_Pipe_Missing.Fmt(PipePath), Strings.Readiness_Pipe_Fix);
     }
 }

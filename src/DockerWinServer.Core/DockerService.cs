@@ -2,6 +2,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Docker.DotNet;
 using Docker.DotNet.Models;
+using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.Core;
 
@@ -37,9 +38,7 @@ public sealed class DockerService : IDisposable
         {
             var pipePath = $@"\\{uri.Host}{uri.AbsolutePath.Replace('/', '\\')}";
             if (!File.Exists(pipePath))
-                throw new InvalidOperationException(
-                    $"The Docker engine is not running ({pipePath} does not exist). " +
-                    "Start the 'docker' service, or install the engine first.");
+                throw new InvalidOperationException(Strings.Error_PipeMissing.Fmt(pipePath));
         }
 
         var client = new DockerClientBuilder()
@@ -56,7 +55,7 @@ public sealed class DockerService : IDisposable
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             client.Dispose();
-            throw new TimeoutException($"No response from the Docker engine at {Endpoint} within 10 seconds.");
+            throw new TimeoutException(Strings.Error_EngineTimeout.Fmt(Endpoint));
         }
         catch
         {
@@ -71,7 +70,7 @@ public sealed class DockerService : IDisposable
         _client = null;
     }
 
-    private DockerClient Client => _client ?? throw new InvalidOperationException("Not connected to a Docker engine.");
+    private DockerClient Client => _client ?? throw new InvalidOperationException(Strings.Error_NotConnected);
 
     public async Task<EngineInfo> GetEngineInfoAsync(CancellationToken ct = default)
     {

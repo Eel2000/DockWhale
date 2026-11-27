@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <ResXFileCodeGenerator_PublicClass>true</ResXFileCodeGenerator_PublicClass>
+    <ResXFileCodeGenerator_NullForgivingOperators>true</ResXFileCodeGenerator_NullForgivingOperators>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -10,8 +12,13 @@
     <PackageReference Include="Docker.DotNet.Enhanced" Version="4.4.1" />
     <PackageReference Include="Docker.DotNet.Enhanced.NativeHttp" Version="4.4.1" />
     <PackageReference Include="Docker.DotNet.Enhanced.NPipe" Version="4.4.1" />
+    <PackageReference Include="ProcessX" Version="2.0.0" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
+    <PackageReference Include="VocaDb.ResXFileCodeGenerator" Version="3.2.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
 </Project>

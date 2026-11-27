@@ -81,7 +81,7 @@ public static class EngineDetector
         }
     }
 
-    private static string? FindDockerCli()
+    public static string? FindDockerCli()
     {
         var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "")
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -103,7 +103,7 @@ public static class EngineDetector
         if (!File.Exists(dockerdPath)) return null;
         try
         {
-            var (code, output, _) = await ProcessRunner.RunAsync(dockerdPath, "--version", ct, TimeSpan.FromSeconds(5));
+            var (code, output, _) = await ProcessRunner.RunAsync(dockerdPath, ["--version"], ct, TimeSpan.FromSeconds(5));
             return code == 0 ? output.Trim() : null;
         }
         catch (Exception) when (!ct.IsCancellationRequested)

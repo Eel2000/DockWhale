@@ -1,3 +1,5 @@
+using DockerWinServer.Core.Resources;
+
 namespace DockerWinServer.Core;
 
 public sealed record ContainerItem(
@@ -45,7 +47,10 @@ public sealed record EngineInfo(
     string Isolation,
     int ContainersRunning,
     int ContainersTotal,
-    int Images);
+    int Images)
+{
+    public string ContainersSummary => Strings.Engine_ContainersSummary.Fmt(ContainersRunning, ContainersTotal);
+}
 
 public enum CheckStatus { Ok, Warning, Error }
 

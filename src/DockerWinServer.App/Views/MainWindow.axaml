@@ -2,11 +2,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DockerWinServer.App.ViewModels"
         xmlns:core="using:DockerWinServer.Core"
+        xmlns:res="using:DockerWinServer.Core.Resources"
         x:Class="DockerWinServer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Docker for Windows Server"
+        Title="{x:Static res:Strings.App_Title}"
         Width="1100" Height="700" MinWidth="820" MinHeight="520">
+
+    <!-- All user-visible text comes from Core/Resources/Strings.resx via {x:Static res:Strings.*}.
+         Do not add literal text here; add a key to the resx so it can be localized and is checked at build time. -->
 
     <Window.Styles>
         <Style Selector="Border.card">
@@ -49,9 +53,10 @@
     <DockPanel>
         <!-- Top bar -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,12,16,8">
-            <TextBlock Text="Docker for Windows Server" Classes="h" VerticalAlignment="Center" Margin="0,0,16,0" />
+            <TextBlock Text="{x:Static res:Strings.App_Title}" Classes="h" VerticalAlignment="Center" Margin="0,0,16,0" />
+            <!-- The placeholder is a technical endpoint example, intentionally not localized. -->
             <TextBox Grid.Column="1" Text="{Binding Endpoint}" PlaceholderText="npipe://./pipe/docker_engine" />
-            <Button Grid.Column="2" Content="Connect" Command="{Binding ConnectCommand}" Margin="8,0" />
+            <Button Grid.Column="2" Content="{x:Static res:Strings.Common_Connect}" Command="{Binding ConnectCommand}" Margin="8,0" />
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" />
                 <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
@@ -66,35 +71,32 @@
             <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
         </Border>
 
-        <TabControl Margin="8,0,8,8">
+        <TabControl Margin="8,0,8,8" SelectedIndex="{Binding SelectedTab}">
             <!-- Dashboard -->
-            <TabItem Header="Dashboard">
+            <TabItem Header="{x:Static res:Strings.Tab_Dashboard}">
                 <ScrollViewer>
                     <StackPanel Spacing="16" Margin="8">
                         <Border Classes="card">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="Engine" Classes="h" />
-                                    <Button Grid.Column="1" Content="Run setup again" Command="{Binding ShowSetupCommand}" />
+                                    <TextBlock Text="{x:Static res:Strings.Dashboard_Engine_Title}" Classes="h" />
+                                    <Button Grid.Column="1" Content="{x:Static res:Strings.Dashboard_RunSetupAgain}" Command="{Binding ShowSetupCommand}" />
                                 </Grid>
-                                <TextBlock Text="Not connected to a Docker engine." Classes="muted"
+                                <TextBlock Text="{x:Static res:Strings.Dashboard_Engine_NotConnected}" Classes="muted"
                                            IsVisible="{Binding !IsConnected}" />
                                 <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                                       IsVisible="{Binding IsConnected}">
-                                    <TextBlock Text="Version" Classes="muted" />
+                                    <TextBlock Text="{x:Static res:Strings.Engine_Version}" Classes="muted" />
                                     <TextBlock Grid.Column="1" Text="{Binding Engine.Version}" />
-                                    <TextBlock Grid.Row="1" Text="API version" Classes="muted" />
+                                    <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Engine_ApiVersion}" Classes="muted" />
                                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Engine.ApiVersion}" />
-                                    <TextBlock Grid.Row="2" Text="Engine OS" Classes="muted" />
+                                    <TextBlock Grid.Row="2" Text="{x:Static res:Strings.Engine_Os}" Classes="muted" />
                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Engine.OperatingSystem}" />
-                                    <TextBlock Grid.Row="3" Text="Default isolation" Classes="muted" />
+                                    <TextBlock Grid.Row="3" Text="{x:Static res:Strings.Engine_Isolation}" Classes="muted" />
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Engine.Isolation}" />
-                                    <TextBlock Grid.Row="4" Text="Containers" Classes="muted" />
-                                    <TextBlock Grid.Row="4" Grid.Column="1">
-                                        <Run Text="{Binding Engine.ContainersRunning}" /> running of
-                                        <Run Text="{Binding Engine.ContainersTotal}" />
-                                    </TextBlock>
-                                    <TextBlock Grid.Row="5" Text="Images" Classes="muted" />
+                                    <TextBlock Grid.Row="4" Text="{x:Static res:Strings.Engine_Containers}" Classes="muted" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Engine.ContainersSummary}" />
+                                    <TextBlock Grid.Row="5" Text="{x:Static res:Strings.Engine_Images}" Classes="muted" />
                                     <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Engine.Images}" />
                                 </Grid>
                             </StackPanel>
@@ -104,14 +106,10 @@
                             <StackPanel Spacing="10">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel>
-                                        <TextBlock Text="Host readiness" Classes="h" />
-                                        <TextBlock Classes="muted">
-                                            <Run Text="Host OS build" />
-                                            <Run Text="{Binding HostVersion}" />
-                                            <Run Text="· container images must match this build for process isolation" />
-                                        </TextBlock>
+                                        <TextBlock Text="{x:Static res:Strings.Readiness_Title}" Classes="h" />
+                                        <TextBlock Text="{Binding ReadinessSubtitle}" Classes="muted" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="Re-check" Command="{Binding RunChecksCommand}" />
+                                    <Button Grid.Column="1" Content="{x:Static res:Strings.Readiness_Recheck}" Command="{Binding RunChecksCommand}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Checks}">
                                     <ItemsControl.ItemTemplate>
@@ -122,11 +120,8 @@
                                                            Classes.warn="{Binding IsWarning}"
                                                            Classes.err="{Binding IsError}" />
                                                 <StackPanel Grid.Column="1">
-                                                    <TextBlock>
-                                                        <Run Text="{Binding Name}" FontWeight="SemiBold" />
-                                                        <Run Text="—" />
-                                                        <Run Text="{Binding Detail}" />
-                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Fix}" Classes="muted" FontStyle="Italic"
                                                                TextWrapping="Wrap" IsVisible="{Binding HasFix}" />
                                                 </StackPanel>
@@ -141,21 +136,21 @@
             </TabItem>
 
             <!-- Containers -->
-            <TabItem Header="Containers">
+            <TabItem Header="{x:Static res:Strings.Tab_Containers}">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,8">
-                        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
-                        <Button Content="Start" Command="{Binding StartContainerCommand}" />
-                        <Button Content="Stop" Command="{Binding StopContainerCommand}" />
-                        <Button Content="Restart" Command="{Binding RestartContainerCommand}" />
-                        <Button Content="Remove" Command="{Binding RemoveContainerCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Start}" Command="{Binding StartContainerCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Stop}" Command="{Binding StopContainerCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Restart}" Command="{Binding RestartContainerCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Remove}" Command="{Binding RemoveContainerCommand}" />
                     </StackPanel>
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="24,1.3*,1.6*,90,1.6*,1.4*" Margin="8,0,8,4" Opacity="0.65">
-                        <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="2" Text="Image" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="3" Text="State" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="4" Text="Status" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="5" Text="Ports" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{x:Static res:Strings.Col_Name}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Col_Image}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="{x:Static res:Strings.Col_State}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="{x:Static res:Strings.Col_Status}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="{x:Static res:Strings.Col_Ports}" FontWeight="SemiBold" />
                     </Grid>
                     <ListBox ItemsSource="{Binding Containers}" SelectedItem="{Binding SelectedContainer}">
                         <ListBox.ItemTemplate>
@@ -174,19 +169,85 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- Stacks (Docker Compose) -->
+            <TabItem Header="{x:Static res:Strings.Tab_Stacks}">
+                <DockPanel Margin="8">
+                    <!-- Compose missing: offer to install -->
+                    <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8" IsVisible="{Binding Compose.Missing}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{x:Static res:Strings.Stacks_Missing_Title}" Classes="h" />
+                                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{x:Static res:Strings.Stacks_Missing_Body}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="accent" Content="{x:Static res:Strings.Stacks_Install}" Margin="16,0,0,0"
+                                    VerticalAlignment="Center" Command="{Binding Compose.InstallCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <Border DockPanel.Dock="Top" Classes="card" Background="#33F85149" Margin="0,0,0,8"
+                            IsVisible="{Binding Compose.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding Compose.Error}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,8"
+                                IsVisible="{Binding Compose.Available}">
+                        <Button Content="{x:Static res:Strings.Common_Refresh}" Command="{Binding Compose.ReloadCommand}" />
+                        <Button Content="{x:Static res:Strings.Stacks_Deploy}" Command="{Binding Compose.DeployCommand}" />
+                        <Button Content="{x:Static res:Strings.Stacks_Down}" Command="{Binding Compose.DownCommand}" />
+                        <TextBlock Text="{Binding Compose.StatusText}" Classes="muted" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Live command output (fed by an Rx stream) -->
+                    <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0" Height="200">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Common_Output}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding Compose.Output}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="24,1.2*,1.4*,3*" Margin="8,0,8,4" Opacity="0.65"
+                          IsVisible="{Binding Compose.Available}">
+                        <TextBlock Grid.Column="1" Text="{x:Static res:Strings.Col_Stack}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Col_Status}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="{x:Static res:Strings.Col_ComposeFile}" FontWeight="SemiBold" />
+                    </Grid>
+                    <ListBox ItemsSource="{Binding Compose.Stacks}" SelectedItem="{Binding Compose.SelectedStack}"
+                             IsVisible="{Binding Compose.Available}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:StackItem">
+                                <Grid ColumnDefinitions="24,1.2*,1.4*,3*">
+                                    <Ellipse Classes="dot" Classes.on="{Binding IsRunning}" HorizontalAlignment="Left" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding ConfigFiles}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
             <!-- Images -->
-            <TabItem Header="Images">
+            <TabItem Header="{x:Static res:Strings.Tab_Images}">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,8">
-                        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
-                        <Button Content="Remove" Command="{Binding RemoveImageCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Refresh}" Command="{Binding RefreshCommand}" />
+                        <Button Content="{x:Static res:Strings.Common_Remove}" Command="{Binding RemoveImageCommand}" />
                     </StackPanel>
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*,1.2*,100,1.4*" Margin="8,0,8,4" Opacity="0.65">
-                        <TextBlock Text="Repository" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="1" Text="Tag" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="2" Text="Image ID" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="3" Text="Size" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="4" Text="Created" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static res:Strings.Col_Repository}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{x:Static res:Strings.Col_Tag}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Col_ImageId}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="{x:Static res:Strings.Col_Size}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="{x:Static res:Strings.Col_Created}" FontWeight="SemiBold" />
                     </Grid>
                     <ListBox ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}">
                         <ListBox.ItemTemplate>
@@ -196,7 +257,7 @@
                                     <TextBlock Grid.Column="1" Text="{Binding Tag}" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="2" Text="{Binding ShortId}" FontFamily="Consolas" />
                                     <TextBlock Grid.Column="3" Text="{Binding SizeText}" />
-                                    <TextBlock Grid.Column="4" Text="{Binding Created, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Created, StringFormat={}{0:g}}" />
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -234,14 +295,14 @@
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{Binding Setup.UseExistingLabel}" Command="{Binding Setup.UseExistingCommand}" />
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                Content="Connect to a different engine (skip setup)" Command="{Binding Setup.SkipCommand}" />
+                                Content="{x:Static res:Strings.Setup_Btn_ConnectElsewhere}" Command="{Binding Setup.SkipCommand}" />
                     </StackPanel>
                     <!-- Choose: nothing found -->
                     <StackPanel Spacing="8" IsVisible="{Binding Setup.HasNoEngine}">
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                Content="Install Docker Engine for me" Command="{Binding Setup.InstallCommand}" />
+                                Content="{x:Static res:Strings.Setup_Btn_Install}" Command="{Binding Setup.InstallCommand}" />
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                Content="I'll set it up myself / connect to another server" Command="{Binding Setup.SkipCommand}" />
+                                Content="{x:Static res:Strings.Setup_Btn_Manual}" Command="{Binding Setup.SkipCommand}" />
                     </StackPanel>
                 </StackPanel>
 
@@ -261,16 +322,16 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Border>
-                    <Button Content="Cancel" Command="{Binding Setup.CancelInstallCommand}" HorizontalAlignment="Left" />
+                    <Button Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding Setup.CancelInstallCommand}" HorizontalAlignment="Left" />
                 </StackPanel>
 
                 <!-- Done / Failed -->
-                <Button Classes="accent" Content="Continue" Command="{Binding Setup.ContinueCommand}"
+                <Button Classes="accent" Content="{x:Static res:Strings.Common_Continue}" Command="{Binding Setup.ContinueCommand}"
                         IsVisible="{Binding Setup.IsDone}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                 <StackPanel Spacing="8" IsVisible="{Binding Setup.IsFailed}">
-                    <Button Classes="accent" Content="Try again" Command="{Binding Setup.RetryCommand}"
+                    <Button Classes="accent" Content="{x:Static res:Strings.Common_TryAgain}" Command="{Binding Setup.RetryCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                    <Button Content="Skip setup" Command="{Binding Setup.SkipCommand}"
+                    <Button Content="{x:Static res:Strings.Setup_Btn_Skip}" Command="{Binding Setup.SkipCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                 </StackPanel>
             </StackPanel>
