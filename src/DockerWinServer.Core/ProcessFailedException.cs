@@ -4,7 +4,7 @@ namespace DockerWinServer.Core;
 
 /// <summary>A command run through <see cref="ProcessRunner"/> exited with a non-zero code.</summary>
 public sealed class ProcessFailedException(int exitCode, string detail)
-    : Exception(Strings.Error_ProcessFailed.Fmt(exitCode, detail).TrimEnd())
+    : Exception(UserText.Sanitize(Strings.Error_ProcessFailed.Fmt(exitCode, detail).TrimEnd()))
 {
     public int ExitCode { get; } = exitCode;
 }

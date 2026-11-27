@@ -38,7 +38,7 @@ public sealed class DockerService : IDisposable
         {
             var pipePath = $@"\\{uri.Host}{uri.AbsolutePath.Replace('/', '\\')}";
             if (!File.Exists(pipePath))
-                throw new InvalidOperationException(Strings.Error_PipeMissing.Fmt(pipePath));
+                throw new InvalidOperationException(Strings.Error_EngineNotRunning);
         }
 
         var client = new DockerClientBuilder()
@@ -55,7 +55,7 @@ public sealed class DockerService : IDisposable
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             client.Dispose();
-            throw new TimeoutException(Strings.Error_EngineTimeout.Fmt(Endpoint));
+            throw new TimeoutException(Strings.Error_EngineTimeout.Fmt(UserText.DescribeEndpoint(Endpoint)));
         }
         catch
         {

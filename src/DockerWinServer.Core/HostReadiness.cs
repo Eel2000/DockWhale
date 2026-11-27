@@ -78,9 +78,9 @@ public static class HostReadiness
 
     private static ReadinessCheck CheckPipe()
     {
-        var name = Strings.Readiness_Pipe_Name;
+        var name = Strings.Readiness_Connection_Name;
         return File.Exists(PipePath)
-            ? new(name, CheckStatus.Ok, Strings.Readiness_Pipe_Ok.Fmt(PipePath))
-            : new(name, CheckStatus.Error, Strings.Readiness_Pipe_Missing.Fmt(PipePath), Strings.Readiness_Pipe_Fix);
+            ? new(name, CheckStatus.Ok, Strings.Readiness_Connection_Ok)
+            : new(name, CheckStatus.Error, Strings.Readiness_Connection_Missing, Strings.Readiness_Connection_Fix);
     }
 }

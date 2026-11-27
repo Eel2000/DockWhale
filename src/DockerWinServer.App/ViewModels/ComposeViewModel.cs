@@ -77,7 +77,7 @@ public partial class ComposeViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Error = ex.Message;
+            Error = UserText.Sanitize(ex.Message);
         }
     }
 
@@ -120,7 +120,7 @@ public partial class ComposeViewModel : ViewModelBase
             var progress = new Progress<SetupProgress>(p => { if (p.Percent is null) Append(p.Message); });
             var result = await new ComposeInstaller().InstallAsync(progress);
             Append((result.Success ? Strings.Common_LineSuccess : Strings.Common_LineFailure).Fmt(result.Message));
-            if (!result.Success) Error = result.Message;
+            if (!result.Success) Error = UserText.Sanitize(result.Message);
             await DetectAsync();
             await ReloadAsync();
         }
@@ -148,7 +148,7 @@ public partial class ComposeViewModel : ViewModelBase
         catch (Exception ex)
         {
             Append(Strings.Common_LineFailure.Fmt(ex.Message));
-            Error = ex.Message;
+            Error = UserText.Sanitize(ex.Message);
         }
         finally
         {
@@ -160,7 +160,7 @@ public partial class ComposeViewModel : ViewModelBase
 
     private void Append(string line)
     {
-        Output.Add(line);
+        Output.Add(UserText.Sanitize(line)); // raw CLI output can contain the engine's pipe path
         while (Output.Count > MaxOutputLines) Output.RemoveAt(0);
     }
 

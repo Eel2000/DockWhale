@@ -132,6 +132,17 @@ public sealed partial class ResourceTests
     }
 
     [Fact]
+    public void No_user_facing_string_mentions_the_named_pipe()
+    {
+        // How the local engine is reached is an implementation detail. Say "this server" / "the Docker engine".
+        var offenders = Neutral()
+            .Where(e => Regex.IsMatch(e.Value, @"\bpipes?\b", RegexOptions.IgnoreCase))
+            .Select(e => e.Key)
+            .ToList();
+        Assert.True(offenders.Count == 0, "Strings must not expose the named pipe: " + string.Join(", ", offenders));
+    }
+
+    [Fact]
     public void Generated_accessors_return_the_neutral_text()
     {
         Assert.Equal("Dashboard", Strings.Tab_Dashboard);

@@ -21,7 +21,9 @@ public partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        Endpoint = _settings.Endpoint ?? DockerService.ResolveDefaultEndpoint();
+        // Blank means "the engine on this server": the connection details of the local engine are never shown.
+        Endpoint = _settings.Endpoint ?? "";
+        ShowEndpoint = _settings.EngineChoice == EngineChoice.Skipped || !string.IsNullOrEmpty(_settings.Endpoint);
         HostVersion = HostReadiness.HostOsVersion();
         Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
 
@@ -31,7 +33,7 @@ public partial class MainViewModel : ViewModelBase
 
         // continueOnCapturedContext: true keeps onException on the UI thread so it can touch bindable properties.
         InitializeAsync().SafeFireAndForget(
-            onException: ex => ErrorMessage = Strings.Error_StartupFailed.Fmt(ex.Message),
+            onException: ex => ErrorMessage = UserText.Sanitize(Strings.Error_StartupFailed.Fmt(ex.Message)),
             continueOnCapturedContext: true);
     }
 
@@ -49,7 +51,24 @@ public partial class MainViewModel : ViewModelBase
 
     public string ReadinessSubtitle => Strings.Readiness_Subtitle.Fmt(HostVersion);
 
+    /// <summary>Address of another server's engine. Empty = the engine on this server.</summary>
     [ObservableProperty] public partial string Endpoint { get; set; } = "";
+
+    /// <summary>The endpoint box is advanced UI: hidden unless the user chose to connect to another server.</summary>
+    [ObservableProperty] public partial bool ShowEndpoint { get; set; }
+
+    [RelayCommand]
+    private async Task ToggleEndpointAsync()
+    {
+        ShowEndpoint = !ShowEndpoint;
+        if (ShowEndpoint) return;
+
+        // Back to this server.
+        Endpoint = "";
+        _settings.Endpoint = null;
+        _settings.Save();
+        await ConnectAsync();
+    }
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial bool IsConnected { get; set; }
     [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
@@ -85,6 +104,9 @@ public partial class MainViewModel : ViewModelBase
 
     private void OnSetupFinished(EngineChoice choice)
     {
+        // The user wants to connect elsewhere, so reveal the address box.
+        if (choice == EngineChoice.Skipped) ShowEndpoint = true;
+
         // None means a reboot is pending: keep asking next launch so the install can resume.
         if (choice != EngineChoice.None)
         {
@@ -95,7 +117,7 @@ public partial class MainViewModel : ViewModelBase
 
         Func<Task> next = async () => { await RunChecksAsync(); await ConnectAsync(); await RunStartupActionsAsync(); };
         next().SafeFireAndForget(
-            onException: ex => ErrorMessage = ex.Message,
+            onException: ex => ErrorMessage = UserText.Sanitize(ex.Message),
             continueOnCapturedContext: true);
     }
 
@@ -135,6 +157,8 @@ public partial class MainViewModel : ViewModelBase
             {
                 await _docker.ConnectAsync(Endpoint);
                 IsConnected = true;
+                _settings.Endpoint = string.IsNullOrWhiteSpace(Endpoint) ? null : Endpoint.Trim();
+                _settings.Save();
                 await LoadAllAsync();
                 StatusText = Strings.Status_Connected.Fmt(Engine?.Version);
                 StartLiveUpdates();
@@ -256,7 +280,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = describeError?.Invoke(ex) ?? ex.Message;
+            ErrorMessage = UserText.Sanitize(describeError?.Invoke(ex) ?? ex.Message);
         }
         finally
         {

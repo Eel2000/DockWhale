@@ -98,7 +98,7 @@ public partial class SetupViewModel : ViewModelBase
                     : Strings.Setup_Detail_ServiceVersion.Fmt(d.ServiceStatus, d.EngineVersion));
             if (d.ServiceBinaryPath is not null) Details.Add(Strings.Setup_Detail_Engine.Fmt(d.ServiceBinaryPath));
             if (d.DockerDesktopDetected) Details.Add(Strings.Setup_Detail_Desktop);
-            Details.Add(d.PipeAvailable ? Strings.Setup_Detail_PipeOk : Strings.Setup_Detail_PipeNo);
+            Details.Add(d.PipeAvailable ? Strings.Setup_Detail_Reachable : Strings.Setup_Detail_NotReachable);
         }
         else
         {
@@ -189,7 +189,7 @@ public partial class SetupViewModel : ViewModelBase
     private void Fail(string message)
     {
         Headline = Strings.Setup_Failed_Headline;
-        Message = message;
+        Message = UserText.Sanitize(message);
         Phase = SetupPhase.Failed;
     }
 
