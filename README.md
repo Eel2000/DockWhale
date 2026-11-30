@@ -47,14 +47,37 @@ credential specs and Windows paths.
 - **Files**: browse folders, copy files in and out, create folders, edit small text files in place.
 - **Stats**: live CPU, memory and network charts over 5 minutes or 1 hour (history is kept while the app is open).
 
-## Install
+## Download
 
-1. Download [`docs/DockWale-0.0.1-win-x64.exe`](docs/DockWale-0.0.1-win-x64.exe) (about 26 MB).
-2. Run it. There is nothing to install and no .NET runtime is needed (the exe is self-contained).
-   The very first launch takes a few extra seconds while it unpacks itself.
-3. On first run, choose whether to use the Docker engine already on the server or have DockWale install it.
+Get the latest version from the **[Releases page](https://github.com/Eel2000/DockerWinServer/releases/latest)**.
+Every release has:
 
-The exe is **not code-signed yet**, so Windows SmartScreen may warn on first launch
+| File | What it is |
+| --- | --- |
+| `DockWale-<version>-win-x64.msi` | **Installer** (recommended) |
+| `DockWale.exe` | Portable app, nothing to install |
+| `SHA256SUMS.txt` | Checksums to verify the downloads |
+
+### Install with the installer
+
+1. Run `DockWale-<version>-win-x64.msi` and follow the wizard (administrator rights needed).
+2. It installs `C:\Program Files\DockWale\DockWale.exe`, adds Start menu and desktop shortcuts, and can
+   launch DockWale when it finishes.
+3. To update, run the newer installer: it replaces the old version. To remove, use **Settings → Apps**
+   (or Programs and Features).
+
+Silent install for scripts, from an elevated prompt: `msiexec /i DockWale-<version>-win-x64.msi /qn`
+
+### Or run it portable
+
+Download `DockWale.exe` and run it. No .NET runtime is needed (the exe is self-contained, about 26 MB).
+The very first launch takes a few extra seconds while it unpacks itself.
+
+### First run
+
+Choose whether to use the Docker engine already on the server or have DockWale install it.
+
+The files are **not code-signed yet**, so Windows SmartScreen may warn on first launch
 ("More info" → "Run anyway").
 
 ### Requirements
@@ -73,13 +96,20 @@ dotnet test
 dotnet run --project src/DockerWinServer.App
 ```
 
-Publish the release exe (single file, self-contained, trimmed and compressed; the settings live in the project file):
+Build `DockWale.exe` and the installer locally:
 
 ```powershell
 dotnet publish src/DockerWinServer.App -c Release -p:DebugType=none -o publish
+dotnet build installer/DockWale.Installer.wixproj -c Release "-p:AppExe=$PWD\publish\DockWale.exe"
 ```
 
-See [docs/RELEASING.md](docs/RELEASING.md) for the exact release recipe.
+## Releases
+
+Releases are automatic. Every push to `main` (or `master`) runs the
+[Release workflow](.github/workflows/release.yml): it tests, builds `DockWale.exe` and the installer,
+and publishes a GitHub release with the next version (0.0.1, then 0.0.2, 0.0.3, ...).
+Changes that only touch documentation do not make a release.
+See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Project layout
 

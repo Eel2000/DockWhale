@@ -1,0 +1,19 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Builds the DockWale MSI from the published exe. Not part of the solution, so normal builds do not need WiX.
+       Build:  dotnet build installer/DockWale.Installer.wixproj -c Release
+       WiX 5 is used on purpose: it is MS-RL licensed with no maintenance-fee terms. -->
+  <PropertyGroup>
+    <ProductVersion>0.0.1</ProductVersion>
+    <OutputName>DockWale-$(ProductVersion)-win-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- The exe this installer packs (see docs/RELEASING.md for how it is produced). -->
+    <AppExe>$(MSBuildThisFileDirectory)..\docs\DockWale-$(ProductVersion)-win-x64.exe</AppExe>
+    <DefineConstants>ProductVersion=$(ProductVersion);AppExe=$(AppExe)</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

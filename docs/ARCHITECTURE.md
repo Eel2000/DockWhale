@@ -46,6 +46,12 @@ xUnit. Besides logic tests, two hygiene tests keep the UI honest:
 
 Engine-touching code is not unit-tested against a live engine; the logic around it (parsing, math, rules) is.
 
+## Packaging and releases
+
+- `installer/`: WiX 5 project that wraps `DockWale.exe` in an MSI (see [RELEASING.md](RELEASING.md)).
+- `.github/workflows/release.yml`: on every push to `main`, tests, builds the exe and MSI, bumps the version
+  and publishes a GitHub release.
+
 ## Design
 
 The UI follows the "Docker Desktop for Windows Server" proposal kept in `docs/design`.

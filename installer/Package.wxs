@@ -1,0 +1,65 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <!-- UpgradeCode must never change: it is how a newer DockWale MSI finds and replaces an older one. -->
+  <Package Name="DockWale"
+           Manufacturer="Eliezer Bwana"
+           Version="$(ProductVersion)"
+           UpgradeCode="8A720633-D886-43EC-B245-489A22157605"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="DockWale $(ProductVersion) - a friendly Docker client for Windows Server" Manufacturer="Eliezer Bwana" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of DockWale is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Add/Remove Programs entry -->
+    <Icon Id="DockWaleIcon" SourceFile="..\src\DockerWinServer.App\Assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DockWaleIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Eel2000/DockerWinServer" />
+    <Property Id="ARPCONTACT" Value="Eliezer Bwana" />
+
+    <!-- Wizard: welcome, notice, install folder, progress, finish (with "Launch DockWale"). -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="Notice.rtf" />
+    <ui:WixUI Id="WixUI_InstallDir" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch DockWale" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#DockWaleExe]" />
+    <CustomAction Id="LaunchDockWale" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_X64" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchDockWale"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="DockWale" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuDockWale" Name="DockWale" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="DockWale">
+      <Component Directory="INSTALLFOLDER">
+        <File Id="DockWaleExe" Source="$(AppExe)" Name="DockWale.exe" KeyPath="yes" />
+      </Component>
+
+      <Component Directory="ProgramMenuDockWale">
+        <Shortcut Id="StartMenuShortcut" Name="DockWale" Description="A friendly Docker client for Windows Server"
+                  Target="[INSTALLFOLDER]DockWale.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveProgramMenuDockWale" On="uninstall" />
+        <!-- Shortcut components need a registry key path; Windows Installer validation requires it under HKCU. -->
+        <RegistryValue Root="HKCU" Key="Software\Eliezer Bwana\DockWale" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Directory="DesktopFolder">
+        <Shortcut Id="DesktopShortcut" Name="DockWale" Target="[INSTALLFOLDER]DockWale.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\Eliezer Bwana\DockWale" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>
