@@ -200,6 +200,9 @@
   <data name="Installer_ComposeName" xml:space="preserve"><value>Docker Compose</value></data>
 
   <data name="ComposeInstall_NeedAdmin" xml:space="preserve"><value>Administrator rights are required to install Docker Compose.</value></data>
+  <data name="ComposeInstall_LookingUp" xml:space="preserve"><value>Looking up the latest Docker Compose release…</value></data>
+  <data name="ComposeInstall_NoRelease" xml:space="preserve"><value>The latest Docker Compose release has no download for this computer ({0}).</value><comment>{0} = processor architecture, e.g. X86</comment></data>
+  <data name="ComposeInstall_LookupFailed" xml:space="preserve"><value>Could not look up the latest Docker Compose release: {0}</value><comment>{0} = technical reason, e.g. no internet connection</comment></data>
   <data name="ComposeInstall_FetchChecksum" xml:space="preserve"><value>Fetching the published checksum…</value></data>
   <data name="ComposeInstall_ChecksumUnreadable" xml:space="preserve"><value>The release checksum file could not be read; refusing to install an unverified binary.</value></data>
   <data name="ComposeInstall_Verifying" xml:space="preserve"><value>Verifying checksum…</value></data>

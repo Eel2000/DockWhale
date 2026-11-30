@@ -18,6 +18,76 @@ public sealed class ComposeTests
     public void ParseChecksum_rejects_anything_that_is_not_a_sha256(string content)
         => Assert.Null(ComposeInstaller.ParseChecksum(content));
 
+    // A trimmed copy of the shape GitHub returns for /releases/latest.
+    private const string ReleaseJson = """
+        {
+          "tag_name": "v9.9.9",
+          "assets": [
+            { "name": "docker-compose-linux-x86_64",
+              "browser_download_url": "https://github.com/docker/compose/releases/download/v9.9.9/docker-compose-linux-x86_64" },
+            { "name": "docker-compose-windows-x86_64.exe",
+              "browser_download_url": "https://github.com/docker/compose/releases/download/v9.9.9/docker-compose-windows-x86_64.exe",
+              "digest": "sha256:7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988" },
+            { "name": "docker-compose-windows-x86_64.exe.sha256",
+              "browser_download_url": "https://github.com/docker/compose/releases/download/v9.9.9/docker-compose-windows-x86_64.exe.sha256" },
+            { "name": "docker-compose-windows-aarch64.exe",
+              "browser_download_url": "https://github.com/docker/compose/releases/download/v9.9.9/docker-compose-windows-aarch64.exe" }
+          ]
+        }
+        """;
+
+    [Fact]
+    public void PickRelease_chooses_the_windows_build_for_this_architecture_and_its_checksum()
+    {
+        var release = ComposeInstaller.PickRelease(ReleaseJson, System.Runtime.InteropServices.Architecture.X64);
+
+        Assert.NotNull(release);
+        Assert.Equal("v9.9.9", release.Tag);
+        Assert.Equal("docker-compose-windows-x86_64.exe", release.AssetName);
+        Assert.EndsWith("/v9.9.9/docker-compose-windows-x86_64.exe", release.DownloadUrl);
+        Assert.EndsWith("/v9.9.9/docker-compose-windows-x86_64.exe.sha256", release.ChecksumUrl);
+        Assert.Equal("7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988", release.Digest);
+    }
+
+    [Fact]
+    public void PickRelease_picks_the_arm_build_on_arm()
+    {
+        var release = ComposeInstaller.PickRelease(ReleaseJson, System.Runtime.InteropServices.Architecture.Arm64);
+
+        Assert.Equal("docker-compose-windows-aarch64.exe", release?.AssetName);
+        Assert.Null(release?.ChecksumUrl); // this release publishes no checksum for it: the installer will refuse
+        Assert.Null(release?.Digest);
+    }
+
+    [Fact]
+    public void PickRelease_returns_null_for_an_architecture_without_a_windows_build()
+        => Assert.Null(ComposeInstaller.PickRelease(ReleaseJson, System.Runtime.InteropServices.Architecture.X86));
+
+    [Fact]
+    public void PickRelease_ignores_assets_hosted_outside_the_repository_releases()
+    {
+        const string json = """
+            { "tag_name": "v1", "assets": [
+              { "name": "docker-compose-windows-x86_64.exe",
+                "browser_download_url": "https://evil.example.com/docker-compose-windows-x86_64.exe" } ] }
+            """;
+        Assert.Null(ComposeInstaller.PickRelease(json, System.Runtime.InteropServices.Architecture.X64));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{ "tag_name": "v1", "assets": [] }""")]
+    [InlineData("""{ "tag_name": "v1", "assets": "nope" }""")]
+    public void PickRelease_returns_null_when_there_is_nothing_to_download(string json)
+        => Assert.Null(ComposeInstaller.PickRelease(json, System.Runtime.InteropServices.Architecture.X64));
+
+    [Fact]
+    public void PickRelease_does_not_pin_a_version_so_any_release_tag_works()
+    {
+        var json = ReleaseJson.Replace("v9.9.9", "v123.4.5");
+        Assert.Equal("v123.4.5", ComposeInstaller.PickRelease(json, System.Runtime.InteropServices.Architecture.X64)?.Tag);
+    }
+
     [Fact]
     public void ParseList_reads_compose_ls_json_and_sorts_by_name()
     {
