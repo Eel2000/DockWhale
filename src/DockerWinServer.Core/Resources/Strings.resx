@@ -15,7 +15,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <!-- App / common -->
-  <data name="App_Title" xml:space="preserve"><value>Docker for Windows Server</value></data>
+  <data name="App_Title" xml:space="preserve"><value>DockWale</value></data>
   <data name="Common_Connect" xml:space="preserve"><value>Connect</value></data>
   <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Common_Start" xml:space="preserve"><value>Start</value></data>
