@@ -368,8 +368,23 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(ConnectionText));
     }
 
+    // Engine details for the Settings page. Never null, because the engine is null until we connect and the
+    // (hidden) panel would otherwise bind through a null value.
+    public string EngineVersion => Engine?.Version ?? "";
+    public string EngineApiVersion => Engine?.ApiVersion ?? "";
+    public string EngineOsText => Engine?.OperatingSystem ?? "";
+    public string EngineIsolation => Engine?.Isolation ?? "";
+    public string EngineContainersSummary => Engine?.ContainersSummary ?? "";
+    public string EngineImageCount => Engine?.Images.ToString() ?? "";
+
     partial void OnEngineChanged(EngineInfo? value)
     {
+        OnPropertyChanged(nameof(EngineVersion));
+        OnPropertyChanged(nameof(EngineApiVersion));
+        OnPropertyChanged(nameof(EngineOsText));
+        OnPropertyChanged(nameof(EngineIsolation));
+        OnPropertyChanged(nameof(EngineContainersSummary));
+        OnPropertyChanged(nameof(EngineImageCount));
         Networks.SwarmActive = value?.SwarmActive == true;
         OnPropertyChanged(nameof(HostName));
         OnPropertyChanged(nameof(HostSummary));

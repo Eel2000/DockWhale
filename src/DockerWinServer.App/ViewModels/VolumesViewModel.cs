@@ -50,9 +50,16 @@ public sealed partial class VolumesViewModel : ViewModelBase
     [ObservableProperty] public partial bool HasNone { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectedIsBind), nameof(SelectedIsUnused), nameof(SelectedInUse))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectedIsBind), nameof(SelectedIsUnused), nameof(SelectedInUse),
+        nameof(SelectedName), nameof(SelectedLocation), nameof(SelectedSizeText), nameof(SelectedUsedByText))]
     [NotifyCanExecuteChangedFor(nameof(AskDeleteCommand))]
     public partial VolumeItem? Selected { get; set; }
+
+    // Never null, so the (hidden when nothing is selected) detail panel doesn't bind through a null value.
+    public string SelectedName => Selected?.Name ?? "";
+    public string SelectedLocation => Selected?.Location ?? "";
+    public string SelectedSizeText => Selected?.SizeText ?? "";
+    public string SelectedUsedByText => Selected?.UsedByText ?? "";
 
     public bool HasSelection => Selected is not null;
     public bool SelectedIsBind => Selected is { IsBind: true };

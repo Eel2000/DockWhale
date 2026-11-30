@@ -410,18 +410,18 @@
                                     <!-- Selected volume -->
                                     <Border Grid.Column="1" Classes="card" Width="340" VerticalAlignment="Top" IsVisible="{Binding Volumes.HasSelection}">
                                         <StackPanel Spacing="10">
-                                            <TextBlock Text="{Binding Volumes.Selected.Name}" Classes="h" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Volumes.SelectedName}" Classes="h" TextWrapping="Wrap" />
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="{x:Static res:Strings.Detail_Location}" Classes="muted small" />
-                                                <TextBlock Text="{Binding Volumes.Selected.Location}" Classes="mono" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Volumes.SelectedLocation}" Classes="mono" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="{x:Static res:Strings.Col_Size}" Classes="muted small" />
-                                                <TextBlock Text="{Binding Volumes.Selected.SizeText}" />
+                                                <TextBlock Text="{Binding Volumes.SelectedSizeText}" />
                                             </StackPanel>
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="{x:Static res:Strings.Col_UsedBy}" Classes="muted small" />
-                                                <TextBlock Text="{Binding Volumes.Selected.UsedByText}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Volumes.SelectedUsedByText}" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <Border Classes="alert info" IsVisible="{Binding Volumes.SelectedIsBind}">
                                                 <TextBlock Classes="msg" Text="{x:Static res:Strings.Volumes_BindNote}" TextWrapping="Wrap" FontSize="13" />
@@ -739,17 +739,17 @@
                                         <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                                               IsVisible="{Binding IsConnected}">
                                             <TextBlock Text="{x:Static res:Strings.Engine_Version}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Engine.Version}" Margin="0,3" />
+                                            <TextBlock Grid.Column="1" Text="{Binding EngineVersion}" Margin="0,3" />
                                             <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Engine_ApiVersion}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Engine.ApiVersion}" Margin="0,3" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EngineApiVersion}" Margin="0,3" />
                                             <TextBlock Grid.Row="2" Text="{x:Static res:Strings.Engine_Os}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Engine.OperatingSystem}" Margin="0,3" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EngineOsText}" Margin="0,3" />
                                             <TextBlock Grid.Row="3" Text="{x:Static res:Strings.Engine_Isolation}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Engine.Isolation}" Margin="0,3" />
+                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EngineIsolation}" Margin="0,3" />
                                             <TextBlock Grid.Row="4" Text="{x:Static res:Strings.Engine_Containers}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Engine.ContainersSummary}" Margin="0,3" />
+                                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EngineContainersSummary}" Margin="0,3" />
                                             <TextBlock Grid.Row="5" Text="{x:Static res:Strings.Engine_Images}" Classes="muted" Margin="0,3" />
-                                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Engine.Images}" Margin="0,3" />
+                                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding EngineImageCount}" Margin="0,3" />
                                         </Grid>
                                     </StackPanel>
                                 </Border>
