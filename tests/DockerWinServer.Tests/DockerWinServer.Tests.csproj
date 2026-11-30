@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DockerWinServer.Core\DockerWinServer.Core.csproj" />
+    <ProjectReference Include="..\..\src\DockerWinServer.App\DockerWinServer.App.csproj" />
   </ItemGroup>
 
 </Project>

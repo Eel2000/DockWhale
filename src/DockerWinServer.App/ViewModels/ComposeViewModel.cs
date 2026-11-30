@@ -37,7 +37,7 @@ public partial class ComposeViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Available), nameof(Missing), nameof(StatusText))]
-    [NotifyCanExecuteChangedFor(nameof(DeployCommand), nameof(DownCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeployCommand), nameof(DownCommand), nameof(InstallCommand))]
     public partial ComposeInfo? Info { get; set; }
 
     [ObservableProperty]
@@ -49,6 +49,8 @@ public partial class ComposeViewModel : ViewModelBase
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty] public partial string? Error { get; set; }
+
+    [ObservableProperty] public partial bool HasNoStacks { get; set; } = true;
 
     public bool Available => Info?.Available == true;
     public bool Missing => Info is { Available: false };
@@ -65,7 +67,7 @@ public partial class ComposeViewModel : ViewModelBase
     [RelayCommand]
     public async Task ReloadAsync()
     {
-        if (!Available || NewService() is not { } service) { Stacks.Clear(); return; }
+        if (!Available || NewService() is not { } service) { Stacks.Clear(); HasNoStacks = true; return; }
         try
         {
             var list = await service.ListAsync();
@@ -73,6 +75,7 @@ public partial class ComposeViewModel : ViewModelBase
             Stacks.Clear();
             foreach (var s in list) Stacks.Add(s);
             SelectedStack = Stacks.FirstOrDefault(s => s.Name == selected);
+            HasNoStacks = Stacks.Count == 0;
             Error = null;
         }
         catch (Exception ex)
@@ -82,7 +85,7 @@ public partial class ComposeViewModel : ViewModelBase
     }
 
     private bool CanDeploy() => Available && !IsBusy;
-    private bool CanDown() => Available && !IsBusy && SelectedStack is not null;
+    private bool CanDown(StackItem? stack) => Available && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanDeploy))]
     private async Task DeployAsync()
@@ -93,9 +96,9 @@ public partial class ComposeViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanDown))]
-    private async Task DownAsync()
+    private async Task DownAsync(StackItem? stack)
     {
-        if (SelectedStack is not { } stack || NewService() is not { } service) return;
+        if (stack is null || NewService() is not { } service) return;
         await RunStreamAsync($"docker compose down  ({stack.Name})", service.Down(stack.Name));
     }
 

@@ -56,13 +56,6 @@ public enum CheckStatus { Ok, Warning, Error }
 
 public sealed record ReadinessCheck(string Name, CheckStatus Status, string Detail, string? Fix = null)
 {
-    public string Icon => Status switch
-    {
-        CheckStatus.Ok => "✔",
-        CheckStatus.Warning => "!",
-        _ => "✖",
-    };
-
     public bool IsOk => Status == CheckStatus.Ok;
     public bool IsWarning => Status == CheckStatus.Warning;
     public bool IsError => Status == CheckStatus.Error;

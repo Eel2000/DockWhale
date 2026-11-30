@@ -26,21 +26,37 @@
   <data name="Common_Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="Common_TryAgain" xml:space="preserve"><value>Try again</value></data>
   <data name="Common_Output" xml:space="preserve"><value>Output</value></data>
-  <data name="Common_LineSuccess" xml:space="preserve"><value>✔ {0}</value><comment>{0} = a success message shown in a log</comment></data>
-  <data name="Common_LineFailure" xml:space="preserve"><value>✖ {0}</value><comment>{0} = an error message shown in a log</comment></data>
-  <data name="Common_LineDone" xml:space="preserve"><value>✔ Done</value></data>
+  <data name="Common_LineSuccess" xml:space="preserve"><value>{0}</value><comment>{0} = a success message shown in a log</comment></data>
+  <data name="Common_LineFailure" xml:space="preserve"><value>Failed: {0}</value><comment>{0} = an error message shown in a log</comment></data>
+  <data name="Common_LineDone" xml:space="preserve"><value>Done</value></data>
 
-  <!-- Tabs -->
-  <data name="Tab_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
-  <data name="Tab_Containers" xml:space="preserve"><value>Containers</value></data>
-  <data name="Tab_Stacks" xml:space="preserve"><value>Stacks</value></data>
-  <data name="Tab_Images" xml:space="preserve"><value>Images</value></data>
+  <!-- Sidebar navigation (also used as page titles) -->
+  <data name="Nav_Containers" xml:space="preserve"><value>Containers</value></data>
+  <data name="Nav_Images" xml:space="preserve"><value>Images</value></data>
+  <data name="Nav_Stacks" xml:space="preserve"><value>Stacks</value></data>
+  <data name="Nav_Engine" xml:space="preserve"><value>Engine</value></data>
+
+  <!-- Lists: search, filters, empty states, summaries -->
+  <data name="Search_Containers" xml:space="preserve"><value>Search containers</value></data>
+  <data name="Search_Images" xml:space="preserve"><value>Search images</value></data>
+  <data name="Containers_OnlyRunning" xml:space="preserve"><value>Only show running containers</value></data>
+  <data name="Containers_Empty" xml:space="preserve"><value>No containers to show</value></data>
+  <data name="Images_Empty" xml:space="preserve"><value>No images to show</value></data>
+  <data name="Stacks_Empty" xml:space="preserve"><value>No stacks to show</value></data>
+  <data name="Images_Summary" xml:space="preserve"><value>{0} images</value><comment>{0} = number of local images</comment></data>
+
+  <!-- Status bar -->
+  <data name="Engine_Running" xml:space="preserve"><value>Engine running</value></data>
+  <data name="Engine_Stopped" xml:space="preserve"><value>Engine stopped</value></data>
+  <data name="StatusBar_Connection" xml:space="preserve"><value>Connected to {0}</value><comment>{0} = where the engine runs: "this server" (Connection_ThisServer) or a remote address</comment></data>
+  <data name="StatusBar_Version" xml:space="preserve"><value>Docker v{0}</value><comment>{0} = Docker engine version</comment></data>
+  <data name="Engine_Connection_Title" xml:space="preserve"><value>Connection</value></data>
 
   <!-- Connection status and errors -->
   <data name="Status_NotConnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="Status_Connecting" xml:space="preserve"><value>Connecting…</value></data>
   <data name="Status_Connected" xml:space="preserve"><value>Connected · Docker {0}</value><comment>{0} = Docker engine version</comment></data>
-  <data name="Error_ConnectFailed" xml:space="preserve"><value>Could not connect to the Docker engine. Check the Dashboard for host readiness. {0}</value><comment>{0} = technical reason</comment></data>
+  <data name="Error_ConnectFailed" xml:space="preserve"><value>Could not connect to the Docker engine. Check the Engine page for host readiness. {0}</value><comment>{0} = technical reason</comment></data>
   <data name="Error_StartupFailed" xml:space="preserve"><value>Startup failed: {0}</value><comment>{0} = technical reason</comment></data>
   <data name="Error_NotConnected" xml:space="preserve"><value>Not connected to a Docker engine.</value></data>
   <data name="Error_EngineNotRunning" xml:space="preserve"><value>The Docker engine is not running. Start the 'docker' service, or install the engine first.</value></data>
@@ -88,15 +104,14 @@
   <data name="Readiness_Compose_Name" xml:space="preserve"><value>Docker Compose</value></data>
   <data name="Readiness_Compose_Ok" xml:space="preserve"><value>v{0}</value><comment>{0} = Compose version</comment></data>
   <data name="Readiness_Compose_Missing" xml:space="preserve"><value>Not installed</value></data>
-  <data name="Readiness_Compose_Fix" xml:space="preserve"><value>Open the Stacks tab and choose “Install Docker Compose”.</value></data>
+  <data name="Readiness_Compose_Fix" xml:space="preserve"><value>Open Stacks in the sidebar and choose “Install Docker Compose”.</value></data>
 
   <!-- List column headers -->
+  <data name="Col_ContainerId" xml:space="preserve"><value>Container ID</value></data>
   <data name="Col_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Col_Image" xml:space="preserve"><value>Image</value></data>
-  <data name="Col_State" xml:space="preserve"><value>State</value></data>
   <data name="Col_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Col_Ports" xml:space="preserve"><value>Ports</value></data>
-  <data name="Col_Repository" xml:space="preserve"><value>Repository</value></data>
   <data name="Col_Tag" xml:space="preserve"><value>Tag</value></data>
   <data name="Col_ImageId" xml:space="preserve"><value>Image ID</value></data>
   <data name="Col_Size" xml:space="preserve"><value>Size</value></data>

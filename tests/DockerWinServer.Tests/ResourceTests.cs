@@ -145,7 +145,7 @@ public sealed partial class ResourceTests
     [Fact]
     public void Generated_accessors_return_the_neutral_text()
     {
-        Assert.Equal("Dashboard", Strings.Tab_Dashboard);
+        Assert.Equal("Containers", Strings.Nav_Containers);
         Assert.Equal("Connected · Docker 29.1", Strings.Status_Connected.Fmt("29.1"));
     }
 }

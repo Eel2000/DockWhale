@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Linq;
@@ -19,6 +20,9 @@ public partial class MainViewModel : ViewModelBase
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
     private IDisposable? _live;
 
+    private IReadOnlyList<ContainerItem> _allContainers = [];
+    private IReadOnlyList<ImageItem> _allImages = [];
+
     public MainViewModel()
     {
         // Blank means "the engine on this server": the connection details of the local engine are never shown.
@@ -28,8 +32,8 @@ public partial class MainViewModel : ViewModelBase
         Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
 
         Setup.Finished += OnSetupFinished;
-        // Show the wizard immediately on first run so the main UI never flashes before it.
-        if (!_settings.SetupCompleted) Setup.Phase = SetupPhase.Detecting;
+        // Show the wizard immediately when it may be needed, so the main UI never flashes before it.
+        if (!_settings.SetupCompleted || ShouldRecheckForEngine) Setup.Phase = SetupPhase.Detecting;
 
         // continueOnCapturedContext: true keeps onException on the UI thread so it can touch bindable properties.
         InitializeAsync().SafeFireAndForget(
@@ -40,12 +44,74 @@ public partial class MainViewModel : ViewModelBase
     public SetupViewModel Setup { get; } = new();
     public ComposeViewModel Compose { get; }
 
-    /// <summary>Index of the selected tab: 0 Dashboard, 1 Containers, 2 Stacks, 3 Images.</summary>
-    [ObservableProperty] public partial int SelectedTab { get; set; }
+    // ---- Navigation -------------------------------------------------------------------------------------------
+
+    /// <summary>Selected sidebar page: 0 Containers, 1 Images, 2 Stacks, 3 Engine.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsStacksPage), nameof(IsEnginePage))]
+    public partial int SelectedTab { get; set; }
+
+    public bool IsContainersPage => SelectedTab == 0;
+    public bool IsImagesPage => SelectedTab == 1;
+    public bool IsStacksPage => SelectedTab == 2;
+    public bool IsEnginePage => SelectedTab == 3;
+
+    // ---- Lists (what the user sees: already filtered) ---------------------------------------------------------
 
     public ObservableCollection<ContainerItem> Containers { get; } = [];
     public ObservableCollection<ImageItem> Images { get; } = [];
     public ObservableCollection<ReadinessCheck> Checks { get; } = [];
+
+    [ObservableProperty] public partial string ContainerFilter { get; set; } = "";
+    [ObservableProperty] public partial bool OnlyRunning { get; set; }
+    [ObservableProperty] public partial string ImageFilter { get; set; } = "";
+
+    [ObservableProperty] public partial bool HasNoContainers { get; set; } = true;
+    [ObservableProperty] public partial bool HasNoImages { get; set; } = true;
+    [ObservableProperty] public partial string ImagesSummary { get; set; } = "";
+
+    [ObservableProperty] public partial ContainerItem? SelectedContainer { get; set; }
+    [ObservableProperty] public partial ImageItem? SelectedImage { get; set; }
+
+    partial void OnContainerFilterChanged(string value) => ApplyContainerFilter();
+    partial void OnOnlyRunningChanged(bool value) => ApplyContainerFilter();
+    partial void OnImageFilterChanged(string value) => ApplyImageFilter();
+
+    private void ApplyContainerFilter()
+    {
+        var term = ContainerFilter?.Trim() ?? "";
+        var visible = _allContainers.Where(c =>
+            (!OnlyRunning || c.IsRunning) &&
+            (term.Length == 0 ||
+             c.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+             c.Image.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+             c.Id.StartsWith(term, StringComparison.OrdinalIgnoreCase))).ToList();
+
+        var selectedId = SelectedContainer?.Id;
+        Containers.Clear();
+        foreach (var c in visible) Containers.Add(c);
+        SelectedContainer = Containers.FirstOrDefault(c => c.Id == selectedId);
+        HasNoContainers = Containers.Count == 0;
+    }
+
+    private void ApplyImageFilter()
+    {
+        var term = ImageFilter?.Trim() ?? "";
+        var visible = _allImages.Where(i =>
+            term.Length == 0 ||
+            i.Repository.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            i.Tag.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            i.ShortId.StartsWith(term, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        var selectedId = SelectedImage?.Id;
+        Images.Clear();
+        foreach (var i in visible) Images.Add(i);
+        SelectedImage = Images.FirstOrDefault(i => i.Id == selectedId);
+        HasNoImages = Images.Count == 0;
+        ImagesSummary = Strings.Images_Summary.Fmt(_allImages.Count);
+    }
+
+    // ---- Connection and status bar ----------------------------------------------------------------------------
 
     public string HostVersion { get; }
 
@@ -56,6 +122,30 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>The endpoint box is advanced UI: hidden unless the user chose to connect to another server.</summary>
     [ObservableProperty] public partial bool ShowEndpoint { get; set; }
+
+    [ObservableProperty] public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial bool IsConnected { get; set; }
+    [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
+    [ObservableProperty] public partial string? ErrorMessage { get; set; }
+    [ObservableProperty] public partial EngineInfo? Engine { get; set; }
+
+    /// <summary>Status bar, left: "Engine running" / "Engine stopped".</summary>
+    public string EngineStatusText => IsConnected ? Strings.Engine_Running : Strings.Engine_Stopped;
+
+    /// <summary>Status bar, right: where we are connected, in plain words. Never shows how the local engine is reached.</summary>
+    public string ConnectionText => IsConnected
+        ? Strings.StatusBar_Connection.Fmt(UserText.DescribeEndpoint(_docker.Endpoint))
+        : Strings.Status_NotConnected;
+
+    public string EngineVersionText => Engine is null ? "" : Strings.StatusBar_Version.Fmt(Engine.Version);
+
+    partial void OnIsConnectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(EngineStatusText));
+        OnPropertyChanged(nameof(ConnectionText));
+    }
+
+    partial void OnEngineChanged(EngineInfo? value) => OnPropertyChanged(nameof(EngineVersionText));
 
     [RelayCommand]
     private async Task ToggleEndpointAsync()
@@ -69,27 +159,31 @@ public partial class MainViewModel : ViewModelBase
         _settings.Save();
         await ConnectAsync();
     }
-    [ObservableProperty] public partial bool IsBusy { get; set; }
-    [ObservableProperty] public partial bool IsConnected { get; set; }
-    [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
-    [ObservableProperty] public partial string? ErrorMessage { get; set; }
-    [ObservableProperty] public partial EngineInfo? Engine { get; set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(StartContainerCommand))]
-    [NotifyCanExecuteChangedFor(nameof(StopContainerCommand))]
-    [NotifyCanExecuteChangedFor(nameof(RestartContainerCommand))]
-    [NotifyCanExecuteChangedFor(nameof(RemoveContainerCommand))]
-    public partial ContainerItem? SelectedContainer { get; set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveImageCommand))]
-    public partial ImageItem? SelectedImage { get; set; }
 
     public bool HasProblems => Checks.Any(c => c.Status == CheckStatus.Error);
 
+    /// <summary>
+    /// The user skipped setup but has not pointed the app at another server. If this server still has no engine,
+    /// keep suggesting the install on launch instead of silently showing an empty window.
+    /// </summary>
+    private bool ShouldRecheckForEngine =>
+        _settings.SetupCompleted && _settings.EngineChoice == EngineChoice.Skipped && string.IsNullOrEmpty(_settings.Endpoint);
+
     private async Task InitializeAsync()
     {
+        var installRequested = Environment.GetCommandLineArgs().Contains(SetupViewModel.InstallArgument);
+
+        if (ShouldRecheckForEngine)
+        {
+            var detection = await EngineDetector.DetectAsync();
+            if (!detection.HasExistingEngine)
+            {
+                await Setup.StartAsync(installRequested);
+                return;
+            }
+            Setup.Phase = SetupPhase.Hidden; // an engine appeared since the user skipped; carry on normally
+        }
+
         if (_settings.SetupCompleted)
         {
             await RunChecksAsync();
@@ -98,7 +192,6 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var installRequested = Environment.GetCommandLineArgs().Contains(SetupViewModel.InstallArgument);
         await Setup.StartAsync(installRequested);
     }
 
@@ -169,8 +262,10 @@ public partial class MainViewModel : ViewModelBase
                 StopLiveUpdates();
                 IsConnected = false;
                 Engine = null;
-                Containers.Clear();
-                Images.Clear();
+                _allContainers = [];
+                _allImages = [];
+                ApplyContainerFilter();
+                ApplyImageFilter();
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
@@ -217,41 +312,31 @@ public partial class MainViewModel : ViewModelBase
     private async Task LoadAllAsync()
     {
         Engine = await _docker.GetEngineInfoAsync();
-        var containers = await _docker.ListContainersAsync();
-        var images = await _docker.ListImagesAsync();
-
-        var selectedContainerId = SelectedContainer?.Id;
-        var selectedImageId = SelectedImage?.Id;
-
-        Containers.Clear();
-        foreach (var c in containers) Containers.Add(c);
-        Images.Clear();
-        foreach (var i in images) Images.Add(i);
-
-        SelectedContainer = Containers.FirstOrDefault(c => c.Id == selectedContainerId);
-        SelectedImage = Images.FirstOrDefault(i => i.Id == selectedImageId);
+        _allContainers = await _docker.ListContainersAsync();
+        _allImages = await _docker.ListImagesAsync();
+        ApplyContainerFilter();
+        ApplyImageFilter();
     }
 
-    private bool HasContainer() => SelectedContainer is not null && IsConnected;
-    private bool HasImage() => SelectedImage is not null && IsConnected;
+    // ---- Per-row actions: each command receives the row it was clicked on -------------------------------------
 
-    [RelayCommand(CanExecute = nameof(HasContainer))]
-    private Task StartContainerAsync() => ContainerAction(id => _docker.StartContainerAsync(id));
+    [RelayCommand]
+    private Task StartContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.StartContainerAsync(id));
 
-    [RelayCommand(CanExecute = nameof(HasContainer))]
-    private Task StopContainerAsync() => ContainerAction(id => _docker.StopContainerAsync(id));
+    [RelayCommand]
+    private Task StopContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.StopContainerAsync(id));
 
-    [RelayCommand(CanExecute = nameof(HasContainer))]
-    private Task RestartContainerAsync() => ContainerAction(id => _docker.RestartContainerAsync(id));
+    [RelayCommand]
+    private Task RestartContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.RestartContainerAsync(id));
 
     // Not forced: the engine refuses to remove a running container, which is the safe default.
-    [RelayCommand(CanExecute = nameof(HasContainer))]
-    private Task RemoveContainerAsync() => ContainerAction(id => _docker.RemoveContainerAsync(id, force: false));
+    [RelayCommand]
+    private Task RemoveContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.RemoveContainerAsync(id, force: false));
 
-    [RelayCommand(CanExecute = nameof(HasImage))]
-    private async Task RemoveImageAsync()
+    [RelayCommand]
+    private async Task RemoveImageAsync(ImageItem? image)
     {
-        if (SelectedImage is not { } image) return;
+        if (image is null) return;
         await Guard(async () =>
         {
             await _docker.RemoveImageAsync(image.Id, force: false);
@@ -259,9 +344,9 @@ public partial class MainViewModel : ViewModelBase
         });
     }
 
-    private async Task ContainerAction(Func<string, Task> action)
+    private async Task ContainerAction(ContainerItem? container, Func<string, Task> action)
     {
-        if (SelectedContainer is not { } container) return;
+        if (container is null) return;
         await Guard(async () =>
         {
             await action(container.Id);
@@ -286,14 +371,5 @@ public partial class MainViewModel : ViewModelBase
         {
             IsBusy = false;
         }
-    }
-
-    partial void OnIsConnectedChanged(bool value)
-    {
-        StartContainerCommand.NotifyCanExecuteChanged();
-        StopContainerCommand.NotifyCanExecuteChanged();
-        RestartContainerCommand.NotifyCanExecuteChanged();
-        RemoveContainerCommand.NotifyCanExecuteChanged();
-        RemoveImageCommand.NotifyCanExecuteChanged();
     }
 }
