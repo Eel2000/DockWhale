@@ -10,6 +10,18 @@ namespace DockerWinServer.App.ViewModels;
 
 public enum ContainerFilterKind { All, Running, Stopped, Attention }
 
+/// <summary>Sidebar page indices. They must match the order of the items in the sidebar list in MainWindow.axaml.</summary>
+public static class Pages
+{
+    public const int Containers = 0;
+    public const int Images = 1;
+    public const int Volumes = 2;
+    public const int Networks = 3;
+    public const int Stacks = 4;
+    public const int Health = 5;
+    public const int Settings = 6;
+}
+
 /// <summary>One banner above the container table: a restarting loop or a container that can't start.</summary>
 public sealed record AlertItem(bool IsBad, string Message, string Detail, string ActionText, int TargetTab)
 {

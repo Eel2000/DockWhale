@@ -96,6 +96,23 @@
     <Style Selector="Border.pill.info"><Setter Property="Background" Value="{DynamicResource DdInfoBgBrush}" /></Style>
     <Style Selector="Border.pill.info > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdInfoBrush}" /></Style>
 
+    <!-- Selectable option card (the "Create a network" choices) -->
+    <Style Selector="Border.optioncard">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+    </Style>
+    <Style Selector="Border.optioncard.selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DdNavActiveBrush}" />
+    </Style>
+    <Style Selector="Border.optioncard.disabled">
+        <Setter Property="Opacity" Value="0.6" />
+        <Setter Property="Background" Value="{DynamicResource DdSidebarBrush}" />
+    </Style>
+
     <!-- ===== Alert banners ===== -->
     <Style Selector="Border.alert">
         <Setter Property="CornerRadius" Value="8" />

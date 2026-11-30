@@ -79,6 +79,8 @@
             <!-- Icons on the mockups' 16x16 grid (draw with Path.icon, Stretch None, stroke 1.4). -->
             <StreamGeometry x:Key="IconContainers">M3 4h10v8H3z M3 7h10</StreamGeometry>
             <StreamGeometry x:Key="IconImages">M2 5l6-3 6 3-6 3z M2 8l6 3 6-3 M2 11l6 3 6-3</StreamGeometry>
+            <StreamGeometry x:Key="IconVolumes">M3 4c0-1.1 2.2-2 5-2s5 .9 5 2-2.2 2-5 2-5-.9-5-2z M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4</StreamGeometry>
+            <StreamGeometry x:Key="IconNetworks">M8 3v4 M8 7L3.5 12 M8 7l4.5 5 M6.5 2h3v2h-3z M2 12h3v2H2z M11 12h3v2h-3z</StreamGeometry>
             <StreamGeometry x:Key="IconStacks">M2.5 2.5h4.5v4.5H2.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5H2.5z M9 9h4.5v4.5H9z</StreamGeometry>
             <StreamGeometry x:Key="IconHealth">M1 8h4l2-4 2 8 2-4h4</StreamGeometry>
             <StreamGeometry x:Key="IconSettings">M2 4h12 M2 8h12 M2 12h12 M5 2.5v3 M10 6.5v3 M6 10.5v3</StreamGeometry>

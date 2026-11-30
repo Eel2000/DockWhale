@@ -15,7 +15,8 @@ public sealed record ContainerItem(
     Compat Compat = Compat.Unknown,
     string ImageId = "",
     string Uptime = "",
-    string ImageOsVersion = "")
+    string ImageOsVersion = "",
+    IReadOnlyList<MountItem>? Mounts = null)
 {
     public string ShortId => Id.Length > 12 ? Id[..12] : Id;
     public bool IsRunning => string.Equals(State, "running", StringComparison.OrdinalIgnoreCase);
@@ -115,7 +116,8 @@ public sealed record EngineInfo(
     int Images,
     string HostName = "",
     int? HostBuild = null,
-    string DataRoot = "")
+    string DataRoot = "",
+    bool SwarmActive = false)
 {
     public string ContainersSummary => Strings.Engine_ContainersSummary.Fmt(ContainersRunning, ContainersTotal);
 

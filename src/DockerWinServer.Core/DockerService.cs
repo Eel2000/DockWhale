@@ -98,8 +98,71 @@ public sealed class DockerService : IDisposable
             (int)info.Images,
             info.Name ?? "",
             _hostBuild,
-            info.DockerRootDir ?? "");
+            info.DockerRootDir ?? "",
+            string.Equals(info.Swarm?.LocalNodeState, "active", StringComparison.OrdinalIgnoreCase));
     }
+
+    // ---- Volumes -----------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Named volumes plus the host folders containers bind-mount, with the containers that use each. Sizes come from
+    /// the engine's disk-usage report, which can be slow on big hosts, so a failure there just leaves sizes blank.
+    /// </summary>
+    public async Task<IReadOnlyList<VolumeItem>> ListVolumesAsync(IReadOnlyList<ContainerItem> containers, CancellationToken ct = default)
+    {
+        var response = await Client.Volumes.ListAsync(ct);
+        var named = (response.Volumes ?? [])
+            .Select(v => new NamedVolume(
+                v.Name,
+                v.Mountpoint ?? "",
+                DateTime.TryParse(v.CreatedAt, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var created)
+                    ? created : null))
+            .ToList();
+
+        var sizes = new Dictionary<string, long>(StringComparer.Ordinal);
+        // Verbose is what makes the engine report a size per volume; limiting the type keeps the call lighter.
+        var usage = await TryAsync(() => Client.System.GetDataUsageInfoAsync(
+            new SytemDataUsageInfoParameters { Verbose = true, Type = ["volume"] }, ct));
+        foreach (var v in usage?.VolumeUsage?.Items ?? [])
+            if (v.UsageData is { Size: >= 0 } data) sizes[v.Name] = data.Size;
+
+        return VolumeCatalog.Build(named, sizes, containers);
+    }
+
+    public Task CreateVolumeAsync(string name, CancellationToken ct = default)
+        => Client.Volumes.CreateAsync(new VolumesCreateParameters { Name = name }, ct);
+
+    /// <summary>Not forced: the engine refuses to remove a volume that is in use.</summary>
+    public Task RemoveVolumeAsync(string name, CancellationToken ct = default)
+        => Client.Volumes.RemoveAsync(name, false, ct);
+
+    public Task PruneVolumesAsync(CancellationToken ct = default)
+        => Client.Volumes.PruneAsync(new VolumesPruneParameters(), ct);
+
+    // ---- Networks ----------------------------------------------------------------------------------------------
+
+    public async Task<IReadOnlyList<NetworkItem>> ListNetworksAsync(CancellationToken ct = default)
+    {
+        var list = await Client.Networks.ListNetworksAsync(new NetworksListParameters(), ct);
+        return list
+            .Select(n =>
+            {
+                var ipam = n.IPAM?.Config?.FirstOrDefault();
+                string? project = null, adapter = null;
+                n.Labels?.TryGetValue("com.docker.compose.project", out project);
+                n.Options?.TryGetValue("com.docker.network.windowsshim.interface", out adapter);
+                return new NetworkItem(
+                    n.ID, n.Name, n.Driver ?? "", ipam?.Subnet ?? "", ipam?.Gateway ?? "",
+                    n.Containers?.Count ?? 0, NetworkCatalog.Describe(n.Name, project, adapter));
+            })
+            .OrderBy(n => n.Name is "nat" ? 0 : 1)
+            .ThenBy(n => n.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>Creates a network with the given Windows driver ("nat", "transparent" or "l2bridge").</summary>
+    public Task CreateNetworkAsync(string name, string driver, CancellationToken ct = default)
+        => Client.Networks.CreateNetworkAsync(new NetworksCreateParameters { Name = name, Driver = driver }, ct);
 
     /// <summary>
     /// Containers with the Windows details the UI needs: isolation, whether the image build matches the host,
@@ -155,7 +218,8 @@ public sealed class DockerService : IDisposable
                 compat,
                 c.ImageID ?? "",
                 WindowsBuild.FormatUptime(started, now),
-                image?.OsVersion ?? "");
+                image?.OsVersion ?? "",
+                (c.Mounts ?? []).Select(m => new MountItem(m.Type ?? "", m.Name ?? "", m.Source ?? "", m.Destination ?? "")).ToList());
         }));
 
         return items

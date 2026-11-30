@@ -83,6 +83,18 @@
                         </ListBoxItem>
                         <ListBoxItem>
                             <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Path Classes="icon" Data="{StaticResource IconVolumes}" />
+                                <TextBlock Text="{x:Static res:Strings.Nav_Volumes}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Path Classes="icon" Data="{StaticResource IconNetworks}" />
+                                <TextBlock Text="{x:Static res:Strings.Nav_Networks}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Path Classes="icon" Data="{StaticResource IconStacks}" />
                                 <TextBlock Text="{x:Static res:Strings.Nav_Stacks}" VerticalAlignment="Center" />
                             </StackPanel>
@@ -314,6 +326,245 @@
                                             <Border Classes="alert info" IsVisible="{Binding !ImageDetailIsBad}">
                                                 <TextBlock Classes="msg" Text="{Binding ImageDetailText}" TextWrapping="Wrap" />
                                             </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Volumes page -->
+                        <ScrollViewer IsVisible="{Binding IsVolumesPage}">
+                            <StackPanel Margin="24,20" Spacing="16">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Text="{x:Static res:Strings.Nav_Volumes}" Classes="title" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterAll}" Content="{Binding Volumes.AllChipText}"
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.All}" />
+                                        <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterVolumes}" Content="{Binding Volumes.VolumesChipText}"
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Volumes}" />
+                                        <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterBinds}" Content="{Binding Volumes.BindsChipText}"
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Binds}" />
+                                        <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterUnused}" Content="{Binding Volumes.UnusedChipText}"
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Unused}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Classes="primary" Content="{x:Static res:Strings.Volumes_Create}" Command="{Binding Volumes.ToggleCreateCommand}" />
+                                        <Button Classes="btn" Content="{x:Static res:Strings.Volumes_Prune}" Command="{Binding Volumes.AskPruneCommand}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Create form -->
+                                <Border Classes="card" IsVisible="{Binding Volumes.ShowCreate}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding Volumes.NewName}" PlaceholderText="{x:Static res:Strings.Volumes_NewName}" />
+                                        <Button Grid.Column="1" Classes="primary" Content="{x:Static res:Strings.Common_Create}" Command="{Binding Volumes.CreateCommand}" />
+                                        <Button Grid.Column="2" Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding Volumes.ToggleCreateCommand}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Delete / prune confirmation -->
+                                <Border Classes="alert bad" IsVisible="{Binding Volumes.ShowConfirm}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Classes="msg" Text="{Binding Volumes.ConfirmText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                            <Button Classes="btn danger" Content="{x:Static res:Strings.Common_Delete}" Command="{Binding Volumes.ConfirmCommand}" />
+                                            <Button Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding Volumes.CancelConfirmCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                    <Border Classes="surface" ClipToBounds="True" VerticalAlignment="Top">
+                                        <StackPanel>
+                                            <Border Classes="rowhead">
+                                                <Grid ColumnDefinitions="2.6*,110,90,1.4*" ColumnSpacing="12">
+                                                    <TextBlock Classes="th" Text="{x:Static res:Strings.Col_NameLocation}" />
+                                                    <TextBlock Grid.Column="1" Classes="th" Text="{x:Static res:Strings.Col_Type}" />
+                                                    <TextBlock Grid.Column="2" Classes="th" Text="{x:Static res:Strings.Col_Size}" />
+                                                    <TextBlock Grid.Column="3" Classes="th" Text="{x:Static res:Strings.Col_UsedBy}" />
+                                                </Grid>
+                                            </Border>
+                                            <Panel>
+                                                <ListBox Classes="table" ItemsSource="{Binding Volumes.Items}" SelectedItem="{Binding Volumes.Selected}">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate x:DataType="core:VolumeItem">
+                                                            <Grid ColumnDefinitions="2.6*,110,90,1.4*" ColumnSpacing="12">
+                                                                <StackPanel VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Text="{Binding Location}" Classes="mono muted" TextTrimming="CharacterEllipsis" />
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="1" Text="{Binding TypeText}" FontSize="13" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="13" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="3" Text="{Binding UsedByText}" Classes="muted" FontSize="13"
+                                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                <TextBlock Text="{x:Static res:Strings.Volumes_Empty}" Classes="muted" HorizontalAlignment="Center"
+                                                           Margin="0,36" IsVisible="{Binding Volumes.HasNone}" />
+                                            </Panel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Selected volume -->
+                                    <Border Grid.Column="1" Classes="card" Width="340" VerticalAlignment="Top" IsVisible="{Binding Volumes.HasSelection}">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="{Binding Volumes.Selected.Name}" Classes="h" TextWrapping="Wrap" />
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{x:Static res:Strings.Detail_Location}" Classes="muted small" />
+                                                <TextBlock Text="{Binding Volumes.Selected.Location}" Classes="mono" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{x:Static res:Strings.Col_Size}" Classes="muted small" />
+                                                <TextBlock Text="{Binding Volumes.Selected.SizeText}" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{x:Static res:Strings.Col_UsedBy}" Classes="muted small" />
+                                                <TextBlock Text="{Binding Volumes.Selected.UsedByText}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Border Classes="alert info" IsVisible="{Binding Volumes.SelectedIsBind}">
+                                                <TextBlock Classes="msg" Text="{x:Static res:Strings.Volumes_BindNote}" TextWrapping="Wrap" FontSize="13" />
+                                            </Border>
+                                            <Border Classes="alert info" IsVisible="{Binding Volumes.SelectedInUse}">
+                                                <TextBlock Classes="msg" Text="{x:Static res:Strings.Volumes_InUseNote}" TextWrapping="Wrap" FontSize="13" />
+                                            </Border>
+                                            <Button Classes="btn danger" HorizontalAlignment="Left" Content="{x:Static res:Strings.Volumes_Delete}"
+                                                    Command="{Binding Volumes.AskDeleteCommand}" IsVisible="{Binding Volumes.SelectedIsUnused}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Networks page -->
+                        <ScrollViewer IsVisible="{Binding IsNetworksPage}">
+                            <StackPanel Margin="24,20" Spacing="16">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Text="{x:Static res:Strings.Nav_Networks}" Classes="title" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <Button Classes="chip" Classes.active="{Binding Networks.IsFilterAll}" Content="{Binding Networks.AllChipText}"
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.All}" />
+                                        <Button Classes="chip" Classes.active="{Binding Networks.IsFilterNat}" Content="{Binding Networks.NatChipText}"
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.Nat}" />
+                                        <Button Classes="chip" Classes.active="{Binding Networks.IsFilterTransparent}" Content="{Binding Networks.TransparentChipText}"
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.Transparent}" />
+                                        <Button Classes="chip" Classes.active="{Binding Networks.IsFilterL2}" Content="{Binding Networks.L2ChipText}"
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.L2Bridge}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                    <Border Classes="surface" ClipToBounds="True" VerticalAlignment="Top">
+                                        <StackPanel>
+                                            <Border Classes="rowhead">
+                                                <Grid ColumnDefinitions="2*,1*,1.4*,1.2*,90" ColumnSpacing="12">
+                                                    <TextBlock Classes="th" Text="{x:Static res:Strings.Col_Name}" />
+                                                    <TextBlock Grid.Column="1" Classes="th" Text="{x:Static res:Strings.Col_Mode}" />
+                                                    <TextBlock Grid.Column="2" Classes="th" Text="{x:Static res:Strings.Col_Subnet}" />
+                                                    <TextBlock Grid.Column="3" Classes="th" Text="{x:Static res:Strings.Col_Gateway}" />
+                                                    <TextBlock Grid.Column="4" Classes="th" Text="{x:Static res:Strings.Col_Containers}" />
+                                                </Grid>
+                                            </Border>
+                                            <ItemsControl ItemsSource="{Binding Networks.Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="core:NetworkItem">
+                                                        <Border Classes="row">
+                                                            <Grid ColumnDefinitions="2*,1*,1.4*,1.2*,90" ColumnSpacing="12">
+                                                                <StackPanel VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Text="{Binding Note}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="1" Text="{Binding ModeText}" FontSize="13" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding SubnetText}" Classes="mono" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="3" Text="{Binding GatewayText}" Classes="mono" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="4" Text="{Binding ContainerCount}" FontSize="13" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{x:Static res:Strings.Networks_Empty}" Classes="muted" HorizontalAlignment="Center"
+                                                       Margin="0,36" IsVisible="{Binding Networks.HasNone}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Create a network -->
+                                    <Border Grid.Column="1" Classes="card" Width="380" VerticalAlignment="Top">
+                                        <StackPanel Spacing="12">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{x:Static res:Strings.Networks_CreateTitle}" Classes="h" />
+                                                <TextBlock Text="{x:Static res:Strings.Networks_CreateHint}" Classes="muted small" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Networks_NameLabel}" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBox Text="{Binding Networks.NewName}" />
+                                            </StackPanel>
+
+                                            <Border Classes="optioncard" Classes.selected="{Binding Networks.IsModeNat}">
+                                                <RadioButton GroupName="netmode" IsChecked="{Binding Networks.IsModeNat}"
+                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                    <StackPanel Spacing="4">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{x:Static res:Strings.Network_Mode_Nat}" FontWeight="SemiBold" />
+                                                            <Border Classes="pill good"><TextBlock Text="{x:Static res:Strings.Network_Badge_Recommended}" /></Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static res:Strings.Network_Nat_Desc}" Classes="muted small" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </Border>
+
+                                            <Border Classes="optioncard" Classes.selected="{Binding Networks.IsModeTransparent}">
+                                                <RadioButton GroupName="netmode" IsChecked="{Binding Networks.IsModeTransparent}"
+                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                    <StackPanel Spacing="4">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{x:Static res:Strings.Network_Mode_Transparent}" FontWeight="SemiBold" />
+                                                            <Border Classes="pill warn"><TextBlock Text="{x:Static res:Strings.Network_Badge_MacSpoof}" /></Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static res:Strings.Network_Transparent_Desc}" Classes="muted small" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </Border>
+
+                                            <Border Classes="optioncard" Classes.selected="{Binding Networks.IsModeL2}">
+                                                <RadioButton GroupName="netmode" IsChecked="{Binding Networks.IsModeL2}"
+                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="{x:Static res:Strings.Network_Mode_L2Bridge}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{x:Static res:Strings.Network_L2Bridge_Desc}" Classes="muted small" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </Border>
+
+                                            <Border Classes="optioncard disabled">
+                                                <RadioButton GroupName="netmode" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                    <StackPanel Spacing="4">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{x:Static res:Strings.Network_Mode_Overlay}" FontWeight="SemiBold" />
+                                                            <Border Classes="pill"><TextBlock Text="{x:Static res:Strings.Network_Badge_Unavailable}" /></Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Networks.OverlayNote}" Classes="muted small" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </Border>
+
+                                            <Border Classes="optioncard disabled">
+                                                <RadioButton GroupName="netmode" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                    <StackPanel Spacing="4">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{x:Static res:Strings.Network_Mode_L2Tunnel}" FontWeight="SemiBold" />
+                                                            <Border Classes="pill"><TextBlock Text="{x:Static res:Strings.Network_Badge_AzureOnly}" /></Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static res:Strings.Network_L2Tunnel_Desc}" Classes="muted small" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </Border>
+
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Button Classes="primary" Content="{x:Static res:Strings.Networks_Create}" Command="{Binding Networks.CreateCommand}" />
+                                                <Button Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding Networks.CancelCreateCommand}" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </Grid>

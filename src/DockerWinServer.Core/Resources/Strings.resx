@@ -34,6 +34,65 @@
   <data name="Nav_Images" xml:space="preserve"><value>Images</value></data>
   <data name="Nav_Stacks" xml:space="preserve"><value>Stacks</value></data>
 
+  <!-- Volumes screen -->
+  <data name="Nav_Volumes" xml:space="preserve"><value>Volumes</value></data>
+  <data name="Volume_TypeVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Volume_TypeBind" xml:space="preserve"><value>Bind mount</value></data>
+  <data name="Volumes_NotUsed" xml:space="preserve"><value>Not used</value></data>
+  <data name="Volumes_BindInto" xml:space="preserve"><value>Bind mount into {0}</value><comment>{0} = names of the containers that mount the folder</comment></data>
+  <data name="Filter_VolAll" xml:space="preserve"><value>All {0}</value><comment>{0} = number of volumes and bind mounts</comment></data>
+  <data name="Filter_VolVolumes" xml:space="preserve"><value>Volumes {0}</value><comment>{0} = number of named volumes</comment></data>
+  <data name="Filter_VolBinds" xml:space="preserve"><value>Bind mounts {0}</value><comment>{0} = number of bind mounts</comment></data>
+  <data name="Filter_VolUnused" xml:space="preserve"><value>Unused {0}</value><comment>{0} = number of volumes no container uses</comment></data>
+  <data name="Volumes_Create" xml:space="preserve"><value>Create volume</value></data>
+  <data name="Volumes_Prune" xml:space="preserve"><value>Prune unused…</value></data>
+  <data name="Volumes_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="Volumes_NewName" xml:space="preserve"><value>New volume name</value></data>
+  <data name="Volumes_Empty" xml:space="preserve"><value>No volumes to show</value></data>
+  <data name="Volumes_ConfirmDelete" xml:space="preserve"><value>Delete the volume {0}? Its data will be lost and this can't be undone.</value><comment>{0} = volume name</comment></data>
+  <data name="Volumes_ConfirmPrune" xml:space="preserve"><value>Remove every volume that no container uses? Their data will be lost and this can't be undone.</value></data>
+  <data name="Volumes_BindNote" xml:space="preserve"><value>This is a folder on the host, not a Docker volume. It is never deleted from here.</value></data>
+  <data name="Volumes_InUseNote" xml:space="preserve"><value>This volume is in use, so it can't be deleted. Stop and remove the containers that use it first.</value></data>
+  <data name="Col_NameLocation" xml:space="preserve"><value>Name and location</value></data>
+  <data name="Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Col_UsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="Detail_Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Common_Create" xml:space="preserve"><value>Create</value></data>
+
+  <!-- Networks screen -->
+  <data name="Nav_Networks" xml:space="preserve"><value>Networks</value></data>
+  <data name="Network_Mode_Nat" xml:space="preserve"><value>NAT</value></data>
+  <data name="Network_Mode_Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="Network_Mode_L2Bridge" xml:space="preserve"><value>L2 bridge</value></data>
+  <data name="Network_Mode_Overlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="Network_Mode_L2Tunnel" xml:space="preserve"><value>L2 tunnel</value></data>
+  <data name="Network_Note_Compose" xml:space="preserve"><value>Created by Compose: {0}</value><comment>{0} = Compose project name</comment></data>
+  <data name="Network_Note_Default" xml:space="preserve"><value>Default network</value></data>
+  <data name="Network_Note_Bound" xml:space="preserve"><value>Bound to {0}</value><comment>{0} = network adapter name, e.g. Ethernet 2</comment></data>
+  <data name="Filter_NetAll" xml:space="preserve"><value>All {0}</value><comment>{0} = number of networks</comment></data>
+  <data name="Filter_NetNat" xml:space="preserve"><value>NAT {0}</value><comment>{0} = number of NAT networks</comment></data>
+  <data name="Filter_NetTransparent" xml:space="preserve"><value>Transparent {0}</value><comment>{0} = number of transparent networks</comment></data>
+  <data name="Filter_NetL2" xml:space="preserve"><value>L2 bridge {0}</value><comment>{0} = number of L2 bridge networks</comment></data>
+  <data name="Networks_Create" xml:space="preserve"><value>Create network</value></data>
+  <data name="Networks_Empty" xml:space="preserve"><value>No networks to show</value></data>
+  <data name="Col_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Col_Subnet" xml:space="preserve"><value>Subnet</value></data>
+  <data name="Col_Gateway" xml:space="preserve"><value>Gateway</value></data>
+  <data name="Col_Containers" xml:space="preserve"><value>Containers</value></data>
+  <data name="Networks_CreateTitle" xml:space="preserve"><value>Create a network</value></data>
+  <data name="Networks_CreateHint" xml:space="preserve"><value>Pick how containers should appear on your network.</value></data>
+  <data name="Networks_NameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="Network_Nat_Desc" xml:space="preserve"><value>Containers get private addresses and reach the LAN through the host. Best default for one server.</value></data>
+  <data name="Network_Transparent_Desc" xml:space="preserve"><value>Containers get an address on your LAN. If this server is a virtual machine, the hypervisor must allow MAC address spoofing on this adapter.</value></data>
+  <data name="Network_L2Bridge_Desc" xml:space="preserve"><value>Same LAN, but the host rewrites MAC addresses. Works on VM hosts without spoofing.</value></data>
+  <data name="Network_Overlay_NoSwarm" xml:space="preserve"><value>Spans several servers. Needs Swarm mode, which is not set up on this host.</value></data>
+  <data name="Network_Overlay_Swarm" xml:space="preserve"><value>Swarm is set up on this host, but creating overlay networks from here is not supported yet.</value></data>
+  <data name="Network_L2Tunnel_Desc" xml:space="preserve"><value>Only supported on Azure virtual networks.</value></data>
+  <data name="Network_Badge_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Network_Badge_MacSpoof" xml:space="preserve"><value>May need MAC spoofing</value></data>
+  <data name="Network_Badge_Unavailable" xml:space="preserve"><value>Unavailable here</value></data>
+  <data name="Network_Badge_AzureOnly" xml:space="preserve"><value>Azure only</value></data>
+
   <!-- Top bar -->
   <data name="Search_Global" xml:space="preserve"><value>Search containers and images</value></data>
   <data name="Host_ThisServer" xml:space="preserve"><value>This server</value></data>

@@ -33,6 +33,8 @@ public partial class MainViewModel : ViewModelBase
         ShowEndpoint = _settings.EngineChoice == EngineChoice.Skipped || !string.IsNullOrEmpty(_settings.Endpoint);
         HostVersion = HostReadiness.HostOsVersion();
         Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
+        Volumes = new VolumesViewModel(_docker, () => _allContainers, work => Guard(work));
+        Networks = new NetworksViewModel(_docker, work => Guard(work));
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
         ApplyTheme();
@@ -59,19 +61,39 @@ public partial class MainViewModel : ViewModelBase
 
     // ---- Navigation -------------------------------------------------------------------------------------------
 
-    /// <summary>Selected sidebar page: 0 Containers, 1 Images, 2 Stacks, 3 Health, 4 Settings.</summary>
+    /// <summary>Selected sidebar page; see <see cref="Pages"/> for the numbering.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
+    [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsVolumesPage), nameof(IsNetworksPage),
+        nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
     public partial int SelectedTab { get; set; }
 
-    public bool IsContainersPage => SelectedTab == 0;
-    public bool IsImagesPage => SelectedTab == 1;
-    public bool IsStacksPage => SelectedTab == 2;
-    public bool IsHealthPage => SelectedTab == 3;
-    public bool IsSettingsPage => SelectedTab == 4;
+    public bool IsContainersPage => SelectedTab == Pages.Containers;
+    public bool IsImagesPage => SelectedTab == Pages.Images;
+    public bool IsVolumesPage => SelectedTab == Pages.Volumes;
+    public bool IsNetworksPage => SelectedTab == Pages.Networks;
+    public bool IsStacksPage => SelectedTab == Pages.Stacks;
+    public bool IsHealthPage => SelectedTab == Pages.Health;
+    public bool IsSettingsPage => SelectedTab == Pages.Settings;
+
+    public VolumesViewModel Volumes { get; }
+    public NetworksViewModel Networks { get; }
 
     [RelayCommand]
-    private void OpenSettings() => SelectedTab = 4;
+    private void OpenSettings() => SelectedTab = Pages.Settings;
+
+    /// <summary>Volumes and networks load when their page opens: the volume-size report can be slow on large hosts.</summary>
+    partial void OnSelectedTabChanged(int value)
+    {
+        if (IsConnected && value is Pages.Volumes or Pages.Networks)
+            Guard(LoadActivePageDataAsync).SafeFireAndForget(continueOnCapturedContext: true);
+    }
+
+    private Task LoadActivePageDataAsync() => SelectedTab switch
+    {
+        Pages.Volumes => Volumes.LoadAsync(),
+        Pages.Networks => Networks.LoadAsync(),
+        _ => Task.CompletedTask,
+    };
 
     // ---- Search and filters -----------------------------------------------------------------------------------
 
@@ -99,6 +121,8 @@ public partial class MainViewModel : ViewModelBase
     {
         RebuildContainers();
         RebuildImages();
+        Volumes.ApplySearch(value);
+        Networks.ApplySearch(value);
     }
 
     partial void OnFilterChanged(ContainerFilterKind value) => RebuildContainers();
@@ -181,12 +205,12 @@ public partial class MainViewModel : ViewModelBase
     {
         Alerts.Clear();
         foreach (var c in _allContainers.Where(c => c.StateKind == ContainerStateKind.Restarting))
-            Alerts.Add(new AlertItem(false, Strings.Alert_Restarting.Fmt(c.Name), "", "", 0));
+            Alerts.Add(new AlertItem(false, Strings.Alert_Restarting.Fmt(c.Name), "", "", Pages.Containers));
 
         foreach (var c in _allContainers.Where(c => c.StateKind == ContainerStateKind.Failed && c.Compat == Compat.Mismatch))
             Alerts.Add(new AlertItem(true, Strings.Alert_CantStart.Fmt(c.Name),
                 Strings.Alert_CantStartDetail.Fmt(WindowsBuild.ParseBuild(c.ImageOsVersion), Engine?.HostBuild),
-                Strings.Alert_FixHyperV, 1));
+                Strings.Alert_FixHyperV, Pages.Images));
     }
 
     [RelayCommand]
@@ -346,6 +370,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnEngineChanged(EngineInfo? value)
     {
+        Networks.SwarmActive = value?.SwarmActive == true;
         OnPropertyChanged(nameof(HostName));
         OnPropertyChanged(nameof(HostSummary));
         OnPropertyChanged(nameof(EngineStatusLine));
@@ -462,7 +487,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task RunStartupActionsAsync()
     {
         if (!Environment.GetCommandLineArgs().Contains(ComposeViewModel.InstallArgument)) return;
-        SelectedTab = 2;
+        SelectedTab = Pages.Stacks;
         await Compose.InstallCommand.ExecuteAsync(null);
     }
 
@@ -508,6 +533,8 @@ public partial class MainViewModel : ViewModelBase
                 _allImages = [];
                 RebuildContainers();
                 RebuildImages();
+                Volumes.Clear();
+                Networks.Clear();
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
@@ -558,6 +585,7 @@ public partial class MainViewModel : ViewModelBase
         _allImages = await _docker.ListImagesAsync(_allContainers);
         RebuildContainers();
         RebuildImages();
+        await LoadActivePageDataAsync(); // keeps an open Volumes/Networks page live too
     }
 
     private async Task Guard(Func<Task> work, Func<Exception, string>? describeError = null)
