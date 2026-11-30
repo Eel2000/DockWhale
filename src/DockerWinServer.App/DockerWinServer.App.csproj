@@ -5,6 +5,32 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+
+    <!-- What Windows shows in the exe's Properties > Details tab. -->
+    <Version>0.0.1</Version>
+    <Product>DockWale</Product>
+    <AssemblyTitle>DockWale</AssemblyTitle>
+    <Description>A friendly Docker client for Windows Server</Description>
+    <Company>Eliezer Bwana</Company>
+    <Authors>Eliezer Bwana</Authors>
+    <Copyright>Copyright © 2026 Eliezer Bwana</Copyright>
+    <InformationalVersion>0.0.1</InformationalVersion>
+    <!-- Keep "0.0.1" in Properties rather than "0.0.1+<commit hash>". -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- Release exe (dotnet publish only, so normal builds and the test project are unaffected): one self-contained,
+       compressed file. Partial trimming only touches assemblies that declare themselves trimmable (the .NET
+       framework), so reflection in Docker.DotNet, Avalonia and this app is left alone. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
