@@ -36,6 +36,7 @@ public partial class MainViewModel : ViewModelBase
         Volumes = new VolumesViewModel(_docker, () => _allContainers, work => Guard(work));
         Networks = new NetworksViewModel(_docker, work => Guard(work));
         Logs = new LogsViewModel(_docker, () => _allContainers, () => IsConnected, work => Guard(work));
+        Pull = new PullImageViewModel(_docker, () => Engine?.HostBuild, LoadAllAsync, name => _allImages.FirstOrDefault(i => i.FullName == name));
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
         ApplyTheme();
@@ -115,6 +116,7 @@ public partial class MainViewModel : ViewModelBase
     public VolumesViewModel Volumes { get; }
     public NetworksViewModel Networks { get; }
     public LogsViewModel Logs { get; }
+    public PullImageViewModel Pull { get; }
 
     [RelayCommand]
     private void OpenSettings() => SelectedTab = Pages.Settings;
@@ -331,13 +333,7 @@ public partial class MainViewModel : ViewModelBase
     public string ImageDetailTitle => SelectedImage?.FullName ?? "";
     public bool ImageDetailIsBad => SelectedImage is { Runs: ImageRuns.NeedsHyperV or ImageRuns.Unsupported };
 
-    public string ImageDetailText => SelectedImage switch
-    {
-        { Runs: ImageRuns.NeedsHyperV } i => Strings.Images_Detail_NeedsHyperV.Fmt(WindowsBuild.ParseBuild(i.OsVersion), Engine?.HostBuild),
-        { Runs: ImageRuns.Unsupported } i => Strings.Images_Detail_Unsupported.Fmt(WindowsBuild.ParseBuild(i.OsVersion), Engine?.HostBuild),
-        { Runs: ImageRuns.SameBuild } i => Strings.Images_Detail_Ok.Fmt(WindowsBuild.ParseBuild(i.OsVersion)),
-        _ => "",
-    };
+    public string ImageDetailText => SelectedImage?.AdviceText(Engine?.HostBuild) ?? "";
 
     private void RebuildImages()
     {

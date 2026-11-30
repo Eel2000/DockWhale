@@ -277,6 +277,28 @@ public sealed class DockerService : IDisposable
     public Task RemoveContainerAsync(string id, bool force, CancellationToken ct = default)
         => Client.Containers.RemoveContainerAsync(id, new ContainerRemoveParameters { Force = force }, ct);
 
+    /// <summary>
+    /// Pulls an image from its registry (public images; no sign-in). Per-layer progress goes to <paramref name="progress"/>.
+    /// Throws <see cref="InvalidOperationException"/> with the registry's own message when the pull fails part-way,
+    /// because the engine reports those as a message in the stream rather than as an HTTP error.
+    /// </summary>
+    public async Task PullImageAsync(ImageReference image, IProgress<JSONMessage> progress, CancellationToken ct = default)
+    {
+        string? failure = null;
+        var watched = new InlineProgress<JSONMessage>(m =>
+        {
+            var error = m.Error?.Message;
+            if (!string.IsNullOrWhiteSpace(error)) failure ??= error;
+            progress.Report(m);
+        });
+
+        await Client.Images.CreateImageAsync(
+            new ImagesCreateParameters { FromImage = image.Repository, Tag = image.Tag },
+            new AuthConfig(), watched, ct);
+
+        if (failure is not null) throw new InvalidOperationException(failure);
+    }
+
     public Task RemoveImageAsync(string id, bool force, CancellationToken ct = default)
         => Client.Images.DeleteImageAsync(id, new ImageDeleteParameters { Force = force }, ct);
 

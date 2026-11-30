@@ -86,6 +86,9 @@ public sealed record ImageItem(
         _ => Strings.Common_NotAvailable,
     };
 
+    /// <summary>What this image's build means on the given host (empty when the build is not known).</summary>
+    public string AdviceText(int? hostBuild) => ImageAdvice.For(Runs, WindowsBuild.ParseBuild(OsVersion), hostBuild);
+
     public bool IsRunsSame => Runs == ImageRuns.SameBuild;
     public bool IsRunsNeedsHyperV => Runs == ImageRuns.NeedsHyperV;
     public bool IsRunsUnsupported => Runs == ImageRuns.Unsupported;
