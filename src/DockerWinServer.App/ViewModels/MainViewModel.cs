@@ -65,8 +65,43 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Selected sidebar page; see <see cref="Pages"/> for the numbering.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsVolumesPage), nameof(IsNetworksPage),
-        nameof(IsLogsPage), nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
+        nameof(IsLogsPage), nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage),
+        nameof(ShowContainerList), nameof(ShowContainerDetail))]
     public partial int SelectedTab { get; set; }
+
+    // ---- One container's page ---------------------------------------------------------------------------------
+
+    /// <summary>The open container page, or null while the list is shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowContainerList), nameof(ShowContainerDetail))]
+    public partial ContainerDetailViewModel? Detail { get; set; }
+
+    public bool ShowContainerList => IsContainersPage && Detail is null;
+    public bool ShowContainerDetail => IsContainersPage && Detail is not null;
+
+    [RelayCommand]
+    private void OpenContainer(ContainerRow? row)
+    {
+        if (row is null || !IsConnected) return;
+        CloseDetail();
+        var detail = new ContainerDetailViewModel(_docker, row.Item, work => Guard(work), CloseDetail, LoadAllAsync);
+        Detail = detail;
+        detail.Start();
+    }
+
+    private void CloseDetail()
+    {
+        Detail?.Dispose();
+        Detail = null;
+    }
+
+    /// <summary>Keeps an open container page in step with the list: new state, or closed if the container is gone.</summary>
+    private void SyncDetail()
+    {
+        if (Detail is not { } detail) return;
+        if (_allContainers.FirstOrDefault(c => c.Id == detail.Container.Id) is { } fresh) detail.Update(fresh);
+        else CloseDetail();
+    }
 
     public bool IsContainersPage => SelectedTab == Pages.Containers;
     public bool IsImagesPage => SelectedTab == Pages.Images;
@@ -90,6 +125,10 @@ public partial class MainViewModel : ViewModelBase
         // Log and event streams only run while their page is open.
         if (value == Pages.Logs) Logs.Activate();
         else Logs.Deactivate();
+
+        // A container page keeps its streams only while it is on screen.
+        if (value == Pages.Containers) Detail?.Start();
+        else Detail?.Suspend();
 
         if (IsConnected && value is Pages.Volumes or Pages.Networks)
             Guard(LoadActivePageDataAsync).SafeFireAndForget(continueOnCapturedContext: true);
@@ -559,6 +598,7 @@ public partial class MainViewModel : ViewModelBase
                 Volumes.Clear();
                 Networks.Clear();
                 Logs.Clear();
+                CloseDetail();
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
@@ -611,6 +651,7 @@ public partial class MainViewModel : ViewModelBase
         RebuildImages();
         await LoadActivePageDataAsync(); // keeps an open Volumes/Networks page live too
         Logs.SyncStreams();              // follows newly started containers while the Logs page is open
+        SyncDetail();
     }
 
     private async Task Guard(Func<Task> work, Func<Exception, string>? describeError = null)

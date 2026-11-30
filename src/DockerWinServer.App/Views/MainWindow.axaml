@@ -3,6 +3,7 @@
         xmlns:vm="using:DockerWinServer.App.ViewModels"
         xmlns:core="using:DockerWinServer.Core"
         xmlns:res="using:DockerWinServer.Core.Resources"
+        xmlns:views="using:DockerWinServer.App.Views"
         x:Class="DockerWinServer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -133,7 +134,15 @@
                     <Panel Grid.Row="2">
 
                         <!-- Containers page -->
-                        <ScrollViewer IsVisible="{Binding IsContainersPage}">
+                        <ContentControl Content="{Binding Detail}" IsVisible="{Binding ShowContainerDetail}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:ContainerDetailViewModel">
+                                    <views:ContainerDetailView />
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+
+                        <ScrollViewer IsVisible="{Binding ShowContainerList}">
                             <StackPanel Margin="24,20" Spacing="16">
 
                                 <Grid ColumnDefinitions="Auto,*,Auto">
@@ -235,7 +244,9 @@
                                                                         <Grid ColumnDefinitions="28,2.4*,120,96,150,110,80" ColumnSpacing="12">
                                                                             <CheckBox IsChecked="{Binding IsSelected}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
                                                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                                <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                                <Button Classes="namelink" Content="{Binding Item.Name}"
+                                                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenContainerCommand}"
+                                                                                        CommandParameter="{Binding}" />
                                                                                 <TextBlock Text="{Binding Item.Image}" Classes="muted small" TextTrimming="CharacterEllipsis" />
                                                                             </StackPanel>
                                                                             <Border Grid.Column="2" Classes="pill"

@@ -34,6 +34,129 @@
   <data name="Nav_Images" xml:space="preserve"><value>Images</value></data>
   <data name="Nav_Stacks" xml:space="preserve"><value>Stacks</value></data>
 
+  <!-- Container detail page and its tabs -->
+  <data name="Detail_OpenInBrowser" xml:space="preserve"><value>Open in browser</value></data>
+  <data name="Tab_Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="Tab_Events" xml:space="preserve"><value>Events</value></data>
+  <data name="Tab_Inspect" xml:space="preserve"><value>Inspect</value></data>
+  <data name="Tab_Exec" xml:space="preserve"><value>Exec</value></data>
+  <data name="Tab_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Tab_Stats" xml:space="preserve"><value>Stats</value></data>
+  <data name="Col_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Col_Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Col_Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Col_Modified" xml:space="preserve"><value>Modified</value></data>
+
+  <!-- Container Logs tab -->
+  <data name="CLogs_Regex" xml:space="preserve"><value>Regex</value></data>
+  <data name="CLogs_Matches" xml:space="preserve"><value>{0} matches</value><comment>{0} = number of log lines that match the search</comment></data>
+  <data name="CLogs_BadPattern" xml:space="preserve"><value>Not a valid pattern</value></data>
+  <data name="CLogs_AllLevels" xml:space="preserve"><value>All levels</value></data>
+  <data name="CLogs_Warnings" xml:space="preserve"><value>Warnings</value></data>
+  <data name="CLogs_Errors" xml:space="preserve"><value>Errors</value></data>
+  <data name="CLogs_Timestamps" xml:space="preserve"><value>Timestamps</value></data>
+  <data name="CLogs_FollowPaused" xml:space="preserve"><value>Follow is paused.</value></data>
+  <data name="CLogs_Following" xml:space="preserve"><value>Following the log.</value></data>
+  <data name="CLogs_JumpToLatest" xml:space="preserve"><value>{0} new lines, jump to latest</value><comment>{0} = lines that arrived while following was paused</comment></data>
+  <data name="CLogs_NotRunning" xml:space="preserve"><value>This container is not running, so there is no live log. Recent lines are shown if the engine still has them.</value></data>
+  <data name="Why_Title" xml:space="preserve"><value>Why did this exit?</value></data>
+  <data name="Why_Exit" xml:space="preserve"><value>Exit code {0} at {1}.</value><comment>{0} = process exit code, {1} = time of day</comment></data>
+  <data name="Why_ExitRestarts" xml:space="preserve"><value>Exit code {0} at {1}, then restarted {2} times in {3} minutes.</value><comment>{0} = exit code, {1} = time of day, {2} = number of restarts, {3} = minutes</comment></data>
+  <data name="Why_LastError" xml:space="preserve"><value>Last error before the exit: {0}</value><comment>{0} = the last error line the container logged</comment></data>
+  <data name="Why_None" xml:space="preserve"><value>This container has not exited with an error recently.</value></data>
+  <data name="Detail_EventTimeline" xml:space="preserve"><value>Event timeline</value></data>
+
+  <!-- Container Events tab -->
+  <data name="Runs_Title" xml:space="preserve"><value>Runs</value></data>
+  <data name="Runs_Hint" xml:space="preserve"><value>Each run, how long it lasted and how it ended</value></data>
+  <data name="Runs_Empty" xml:space="preserve"><value>No runs recorded yet</value></data>
+  <data name="Runs_Running" xml:space="preserve"><value>{0}, still running</value><comment>{0} = how long it has been running, e.g. 3 d</comment></data>
+  <data name="Runs_Ended" xml:space="preserve"><value>{0}, exit {1}</value><comment>{0} = how long the run lasted, {1} = exit code</comment></data>
+  <data name="Runs_Loop" xml:space="preserve"><value>Restart loop. {0} exits with code {1} in {2} minutes, each after under {3} seconds.</value><comment>{0} = number of exits, {1} = exit code, {2} = minutes, {3} = seconds</comment></data>
+  <data name="Runs_DetailStart" xml:space="preserve"><value>started</value></data>
+  <data name="Runs_DetailRestart" xml:space="preserve"><value>restart {0}</value><comment>{0} = how many times the container has restarted so far</comment></data>
+  <data name="Runs_DetailDied" xml:space="preserve"><value>exit code {0}, ran {1}</value><comment>{0} = exit code, {1} = how long it ran, e.g. 9 s</comment></data>
+  <data name="Runs_DetailExit" xml:space="preserve"><value>exit code {0}</value><comment>{0} = exit code</comment></data>
+  <data name="Runs_DetailCreate" xml:space="preserve"><value>created</value></data>
+  <data name="Health_CardTitle" xml:space="preserve"><value>Health check</value></data>
+  <data name="Health_NoCheck" xml:space="preserve"><value>No health check is defined, so Docker cannot tell a started container from a working one.</value></data>
+  <data name="Health_Status" xml:space="preserve"><value>Health check status: {0}</value><comment>{0} = healthy, unhealthy or starting, as Docker reports it</comment></data>
+
+  <!-- Container Inspect tab -->
+  <data name="Inspect_Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Inspect_Isolation" xml:space="preserve"><value>Isolation</value></data>
+  <data name="Inspect_Credential" xml:space="preserve"><value>Credential spec</value></data>
+  <data name="Inspect_Restart" xml:space="preserve"><value>Restart policy</value></data>
+  <data name="Inspect_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Inspect_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Inspect_NoCredentialSpec" xml:space="preserve"><value>None attached</value></data>
+  <data name="Inspect_ReadWrite" xml:space="preserve"><value>read and write</value></data>
+  <data name="Inspect_ReadOnly" xml:space="preserve"><value>read only</value></data>
+  <data name="Inspect_Mounts" xml:space="preserve"><value>Mounts</value></data>
+  <data name="Inspect_NoMounts" xml:space="preserve"><value>No mounts</value></data>
+  <data name="Inspect_Environment" xml:space="preserve"><value>Environment</value></data>
+  <data name="Inspect_EnvHint" xml:space="preserve"><value>Secret-looking values are hidden until you ask.</value></data>
+  <data name="Inspect_NoEnv" xml:space="preserve"><value>No environment variables</value></data>
+  <data name="Inspect_Reveal" xml:space="preserve"><value>Reveal</value></data>
+  <data name="Inspect_Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Inspect_RawJson" xml:space="preserve"><value>Raw JSON</value></data>
+  <data name="Inspect_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Restart_No" xml:space="preserve"><value>No</value></data>
+  <data name="Restart_Always" xml:space="preserve"><value>Always</value></data>
+  <data name="Restart_UnlessStopped" xml:space="preserve"><value>Unless stopped</value></data>
+  <data name="Restart_OnFailure" xml:space="preserve"><value>On failure</value></data>
+  <data name="Restart_OnFailureMax" xml:space="preserve"><value>On failure, up to {0} times</value><comment>{0} = maximum number of restarts</comment></data>
+
+  <!-- Container Exec tab -->
+  <data name="Exec_Shell" xml:space="preserve"><value>Shell</value></data>
+  <data name="Exec_Run" xml:space="preserve"><value>Run</value></data>
+  <data name="Exec_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Exec_Placeholder" xml:space="preserve"><value>Type a command and press Enter</value></data>
+  <data name="Exec_Info" xml:space="preserve"><value>Commands run inside {0}. Each command runs on its own, so a change like cd does not carry over to the next one.</value><comment>{0} = container name</comment></data>
+  <data name="Exec_QuickTitle" xml:space="preserve"><value>Quick commands</value></data>
+  <data name="Exec_QuickHint" xml:space="preserve"><value>Click to type it in the shell</value></data>
+  <data name="Exec_HeadsUp" xml:space="preserve"><value>Heads up</value></data>
+  <data name="Exec_RestartingNote" xml:space="preserve"><value>This container is restarting, so commands may fail until it is running.</value></data>
+  <data name="Exec_NotRunning" xml:space="preserve"><value>This container is not running, so commands cannot run in it.</value></data>
+  <data name="Exec_ExitCode" xml:space="preserve"><value>(exit code {0})</value><comment>{0} = exit code of the command that just ran</comment></data>
+
+  <!-- Container Files tab -->
+  <data name="Files_CopyFrom" xml:space="preserve"><value>Copy from this PC…</value></data>
+  <data name="Files_CopyTo" xml:space="preserve"><value>Copy to this PC…</value></data>
+  <data name="Files_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Files_FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Files_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Files_Revert" xml:space="preserve"><value>Revert</value></data>
+  <data name="Files_EditedIn" xml:space="preserve"><value>edited in the running container</value></data>
+  <data name="Files_LossNote" xml:space="preserve"><value>Changes are lost when the container is recreated.</value></data>
+  <data name="Files_Empty" xml:space="preserve"><value>This folder is empty</value></data>
+  <data name="Files_NotText" xml:space="preserve"><value>This file can't be shown as text.</value></data>
+  <data name="Files_TooBig" xml:space="preserve"><value>This file is too large to edit here.</value></data>
+  <data name="Files_NotRunning" xml:space="preserve"><value>Start the container to browse its files.</value></data>
+  <data name="Files_PickUpload" xml:space="preserve"><value>Choose a file to copy into the container</value></data>
+  <data name="Files_PickDownload" xml:space="preserve"><value>Save the file from the container</value></data>
+  <data name="Type_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Type_File" xml:space="preserve"><value>File</value></data>
+
+  <!-- Container Stats tab -->
+  <data name="Stats_Range5" xml:space="preserve"><value>5 min</value></data>
+  <data name="Stats_Range60" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Stats_HistoryNote" xml:space="preserve"><value>History is kept while this app is open.</value></data>
+  <data name="Stats_Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="Stats_Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Stats_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Stats_Now" xml:space="preserve"><value>now {0}</value><comment>{0} = the latest value, e.g. 87%</comment></data>
+  <data name="Stats_Limit" xml:space="preserve"><value>limit {0}</value><comment>{0} = memory limit</comment></data>
+  <data name="Stats_MinutesAgo" xml:space="preserve"><value>{0} min ago</value><comment>{0} = minutes</comment></data>
+  <data name="Stats_NowLabel" xml:space="preserve"><value>now</value></data>
+  <data name="Stats_RightNow" xml:space="preserve"><value>Right now</value></data>
+  <data name="Stats_CpuOfCores" xml:space="preserve"><value>{0} of {1} cores</value><comment>{0} = CPU percent, {1} = number of cores the container can use</comment></data>
+  <data name="Stats_MemoryOf" xml:space="preserve"><value>{0} of {1} limit</value><comment>{0} = memory in use, {1} = memory limit</comment></data>
+  <data name="Stats_RestartedTimes" xml:space="preserve"><value>restarted {0} times</value><comment>{0} = number of restarts</comment></data>
+  <data name="Stats_Waiting" xml:space="preserve"><value>Waiting for the first sample…</value></data>
+  <data name="Stats_NotRunning" xml:space="preserve"><value>Start the container to see live stats.</value></data>
+  <data name="Stats_PerSecond" xml:space="preserve"><value>{0}/s</value><comment>{0} = amount of data per second, e.g. 4 MB</comment></data>
+
   <!-- Logs & Events screen -->
   <data name="Nav_Logs" xml:space="preserve"><value>Logs &amp; Events</value></data>
   <data name="Logs_Search" xml:space="preserve"><value>Search across all containers</value></data>
@@ -54,6 +177,7 @@
   <data name="Events_Empty" xml:space="preserve"><value>No recent events</value></data>
   <data name="Events_Note" xml:space="preserve"><value>Docker keeps only a short history of events, so older ones are not shown here.</value></data>
   <data name="Time_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Time_Today" xml:space="preserve"><value>Today</value></data>
   <data name="Event_Die" xml:space="preserve"><value>die</value></data>
   <data name="Event_Start" xml:space="preserve"><value>start</value></data>
   <data name="Event_Stop" xml:space="preserve"><value>stop</value></data>

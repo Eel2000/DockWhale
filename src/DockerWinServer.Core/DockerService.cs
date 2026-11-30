@@ -317,6 +317,106 @@ public sealed class DockerService : IDisposable
             .RetryWhen(errors => errors.SelectMany(_ => Observable.Timer(delay)));
     }
 
+    // ---- Inspect, exec, files and stats (the per-container tabs) -----------------------------------------------
+
+    /// <summary>What the Inspect tab shows, plus the raw JSON (with secret environment values masked).</summary>
+    public async Task<(ContainerInfo Info, string RawJson)> InspectContainerDetailsAsync(string containerId, CancellationToken ct = default)
+    {
+        var response = await Client.Containers.InspectContainerAsync(containerId, ct);
+        return (ContainerInspector.From(response), ContainerInspector.ToRawJson(response));
+    }
+
+    /// <summary>Runs one command inside a running container and waits for it to finish (60 s at most).</summary>
+    public async Task<ExecResult> ExecAsync(string containerId, IList<string> command, string? workingDirectory = null, CancellationToken ct = default)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+
+        var created = await Client.Exec.CreateContainerExecAsync(containerId,
+            new ContainerExecCreateParameters
+            {
+                AttachStdout = true,
+                AttachStderr = true,
+                TTY = false,
+                Cmd = command,
+                WorkingDir = string.IsNullOrWhiteSpace(workingDirectory) ? "" : workingDirectory,
+            }, timeout.Token);
+
+        using var stream = await Client.Exec.StartContainerExecAsync(created.ID,
+            new ContainerExecStartParameters { Detach = false, TTY = false }, timeout.Token);
+        var (output, error) = await stream.ReadOutputToEndAsync(timeout.Token);
+
+        var inspect = await Client.Exec.InspectContainerExecAsync(created.ID, timeout.Token);
+        return new ExecResult(output, error, (int)(inspect.ExitCode ?? 0));
+    }
+
+    /// <summary>Lists a folder inside a running Windows container (through its own cmd.exe).</summary>
+    public async Task<IReadOnlyList<DirEntry>> ListDirectoryAsync(string containerId, string path, CancellationToken ct = default)
+    {
+        var result = await ExecAsync(containerId, ["cmd", "/c", "dir", "/a", "/-c", ContainerPath.Normalize(path)], null, ct);
+        if (!result.Succeeded && DirListing.Parse(result.Output).Count == 0)
+            throw new InvalidOperationException(result.Combined.Length > 0 ? result.Combined : result.ExitCode.ToString(CultureInfo.InvariantCulture));
+        return DirListing.Parse(result.Output);
+    }
+
+    public async Task MakeDirectoryAsync(string containerId, string path, CancellationToken ct = default)
+    {
+        var result = await ExecAsync(containerId, ["cmd", "/c", "mkdir", ContainerPath.Normalize(path)], null, ct);
+        if (!result.Succeeded) throw new InvalidOperationException(result.Combined);
+    }
+
+    /// <summary>Reads a file out of a container. Null when the path is a folder; <see cref="TarFile.TooLarge"/> when over the limit.</summary>
+    public async Task<TarFile?> ReadFileAsync(string containerId, string path, long maxBytes, CancellationToken ct = default)
+    {
+        var archive = await Client.Containers.GetArchiveFromContainerAsync(containerId,
+            new ContainerPathStatParameters { Path = ContainerPath.Normalize(path) }, false, ct);
+        await using var stream = archive.Stream ?? Stream.Null;
+        return TarFiles.ReadFirstFile(stream, maxBytes);
+    }
+
+    /// <summary>Streams a file from a container to <paramref name="destination"/> (for "Copy to this PC").</summary>
+    public async Task DownloadFileAsync(string containerId, string path, Stream destination, CancellationToken ct = default)
+    {
+        var archive = await Client.Containers.GetArchiveFromContainerAsync(containerId,
+            new ContainerPathStatParameters { Path = ContainerPath.Normalize(path) }, false, ct);
+        await using var stream = archive.Stream ?? Stream.Null;
+        TarFiles.CopyFirstFileTo(stream, destination);
+    }
+
+    /// <summary>Writes (or replaces) one file in a folder of the container.</summary>
+    public async Task WriteFileAsync(string containerId, string directory, string fileName, byte[] content, CancellationToken ct = default)
+    {
+        await using var tar = TarFiles.CreateSingleFile(fileName, content);
+        await Client.Containers.ExtractArchiveToContainerAsync(containerId,
+            new CopyToContainerParameters { Path = ContainerPath.Normalize(directory) }, tar, ct);
+    }
+
+    /// <summary>Copies a ready-made tar stream (one file) into a folder of the container; used for uploads from this PC.</summary>
+    public Task UploadAsync(string containerId, string directory, Stream tar, CancellationToken ct = default) =>
+        Client.Containers.ExtractArchiveToContainerAsync(containerId,
+            new CopyToContainerParameters { Path = ContainerPath.Normalize(directory) }, tar, ct);
+
+    /// <summary>Live CPU, memory and network readings for one container. Cold; stops when the subscription is disposed.</summary>
+    public IObservable<StatsSample> Stats(string containerId) =>
+        Observable.Create<StatsSample>(async (observer, ct) =>
+        {
+            var sampler = new StatsSampler();
+            try
+            {
+                await Client.Containers.GetContainerStatsAsync(containerId, new ContainerStatsParameters { Stream = true },
+                    new InlineProgress<ContainerStatsResponse>(r => { if (sampler.Sample(r) is { } sample) observer.OnNext(sample); }), ct);
+                if (!ct.IsCancellationRequested) observer.OnCompleted(); // the container stopped
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                // Unsubscribed; nothing to report.
+            }
+            catch (Exception ex)
+            {
+                observer.OnError(ex);
+            }
+        });
+
     // ---- Logs and the host event timeline ----------------------------------------------------------------------
 
     /// <summary>
