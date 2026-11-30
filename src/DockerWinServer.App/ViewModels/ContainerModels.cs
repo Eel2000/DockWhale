@@ -17,9 +17,10 @@ public static class Pages
     public const int Images = 1;
     public const int Volumes = 2;
     public const int Networks = 3;
-    public const int Stacks = 4;
-    public const int Health = 5;
-    public const int Settings = 6;
+    public const int Logs = 4;
+    public const int Stacks = 5;
+    public const int Health = 6;
+    public const int Settings = 7;
 }
 
 /// <summary>One banner above the container table: a restarting loop or a container that can't start.</summary>

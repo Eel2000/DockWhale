@@ -317,6 +317,79 @@ public sealed class DockerService : IDisposable
             .RetryWhen(errors => errors.SelectMany(_ => Observable.Timer(delay)));
     }
 
+    // ---- Logs and the host event timeline ----------------------------------------------------------------------
+
+    /// <summary>
+    /// Follows one container's log (recent lines first, then new ones), each parsed with its timestamp and severity.
+    /// Cold: every subscription opens its own connection and closes it on dispose.
+    /// </summary>
+    public IObservable<LogLine> Logs(string containerId, string containerName, int tail = 100) =>
+        Observable.Create<LogLine>(async (observer, ct) =>
+        {
+            try
+            {
+                await Client.Containers.GetContainerLogsAsync(
+                    containerId,
+                    new ContainerLogsParameters
+                    {
+                        ShowStdout = true,
+                        ShowStderr = true,
+                        Timestamps = true,
+                        Follow = true,
+                        Tail = tail.ToString(CultureInfo.InvariantCulture),
+                    },
+                    new InlineProgress<string>(line =>
+                    {
+                        if (line.Length > 0) observer.OnNext(LogParser.Parse(line, containerName));
+                    }),
+                    ct);
+                if (!ct.IsCancellationRequested) observer.OnCompleted(); // the container stopped
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                // Unsubscribed; nothing to report.
+            }
+            catch (Exception ex)
+            {
+                observer.OnError(ex);
+            }
+        });
+
+    /// <summary>
+    /// The engine's recent event history, newest first. Docker only keeps a short buffer, so this is not a full audit log.
+    /// </summary>
+    public async Task<IReadOnlyList<HostEvent>> GetRecentEventsAsync(CancellationToken ct = default)
+    {
+        var events = new List<HostEvent>();
+        var now = DateTimeOffset.UtcNow;
+        await Client.System.MonitorEventsAsync(
+            new ContainerEventsParameters
+            {
+                Since = now.AddDays(-7).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
+                Until = now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
+            },
+            new InlineProgress<Message>(m => { if (ToHostEvent(m) is { } e) events.Add(e); }),
+            ct);
+        return events.OrderByDescending(e => e.Time).ToList();
+    }
+
+    /// <summary>New host events as they happen; reconnects every few seconds if the engine goes away. Never completes.</summary>
+    public IObservable<HostEvent> HostEventStream() =>
+        Observable.Defer(Events)
+            .Select(ToHostEvent)
+            .Where(e => e is not null)
+            .Select(e => e!)
+            .RetryWhen(errors => errors.SelectMany(_ => Observable.Timer(TimeSpan.FromSeconds(3))));
+
+    public static HostEvent? ToHostEvent(Message m)
+    {
+        string? name = null, exitCode = null;
+        m.Actor?.Attributes?.TryGetValue("name", out name);
+        m.Actor?.Attributes?.TryGetValue("exitCode", out exitCode);
+        var time = m.Time is { } seconds ? DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime : DateTime.UtcNow;
+        return HostEvents.From(m.Type, m.Action, name ?? m.Actor?.ID ?? "", exitCode, time);
+    }
+
     private sealed class InlineProgress<T>(Action<T> onReport) : IProgress<T>
     {
         // Unlike Progress<T>, reports synchronously and in order instead of posting to a SynchronizationContext.

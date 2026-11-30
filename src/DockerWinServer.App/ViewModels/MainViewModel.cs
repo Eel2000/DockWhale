@@ -35,6 +35,7 @@ public partial class MainViewModel : ViewModelBase
         Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
         Volumes = new VolumesViewModel(_docker, () => _allContainers, work => Guard(work));
         Networks = new NetworksViewModel(_docker, work => Guard(work));
+        Logs = new LogsViewModel(_docker, () => _allContainers, () => IsConnected, work => Guard(work));
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
         ApplyTheme();
@@ -64,19 +65,21 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Selected sidebar page; see <see cref="Pages"/> for the numbering.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsVolumesPage), nameof(IsNetworksPage),
-        nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
+        nameof(IsLogsPage), nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
     public partial int SelectedTab { get; set; }
 
     public bool IsContainersPage => SelectedTab == Pages.Containers;
     public bool IsImagesPage => SelectedTab == Pages.Images;
     public bool IsVolumesPage => SelectedTab == Pages.Volumes;
     public bool IsNetworksPage => SelectedTab == Pages.Networks;
+    public bool IsLogsPage => SelectedTab == Pages.Logs;
     public bool IsStacksPage => SelectedTab == Pages.Stacks;
     public bool IsHealthPage => SelectedTab == Pages.Health;
     public bool IsSettingsPage => SelectedTab == Pages.Settings;
 
     public VolumesViewModel Volumes { get; }
     public NetworksViewModel Networks { get; }
+    public LogsViewModel Logs { get; }
 
     [RelayCommand]
     private void OpenSettings() => SelectedTab = Pages.Settings;
@@ -84,6 +87,10 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Volumes and networks load when their page opens: the volume-size report can be slow on large hosts.</summary>
     partial void OnSelectedTabChanged(int value)
     {
+        // Log and event streams only run while their page is open.
+        if (value == Pages.Logs) Logs.Activate();
+        else Logs.Deactivate();
+
         if (IsConnected && value is Pages.Volumes or Pages.Networks)
             Guard(LoadActivePageDataAsync).SafeFireAndForget(continueOnCapturedContext: true);
     }
@@ -538,6 +545,7 @@ public partial class MainViewModel : ViewModelBase
                 StatusText = Strings.Status_Connected.Fmt(Engine?.Version);
                 StartLiveUpdates();
                 await Compose.ReloadAsync();
+                if (SelectedTab == Pages.Logs) Logs.Activate(); // the page was open before we (re)connected
             }
             catch
             {
@@ -550,6 +558,7 @@ public partial class MainViewModel : ViewModelBase
                 RebuildImages();
                 Volumes.Clear();
                 Networks.Clear();
+                Logs.Clear();
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
@@ -601,6 +610,7 @@ public partial class MainViewModel : ViewModelBase
         RebuildContainers();
         RebuildImages();
         await LoadActivePageDataAsync(); // keeps an open Volumes/Networks page live too
+        Logs.SyncStreams();              // follows newly started containers while the Logs page is open
     }
 
     private async Task Guard(Func<Task> work, Func<Exception, string>? describeError = null)

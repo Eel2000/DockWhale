@@ -34,6 +34,39 @@
   <data name="Nav_Images" xml:space="preserve"><value>Images</value></data>
   <data name="Nav_Stacks" xml:space="preserve"><value>Stacks</value></data>
 
+  <!-- Logs & Events screen -->
+  <data name="Nav_Logs" xml:space="preserve"><value>Logs &amp; Events</value></data>
+  <data name="Logs_Search" xml:space="preserve"><value>Search across all containers</value></data>
+  <data name="Logs_AllContainers" xml:space="preserve"><value>All containers</value></data>
+  <data name="Logs_ErrorsOnly" xml:space="preserve"><value>Errors only</value></data>
+  <data name="Logs_Last15" xml:space="preserve"><value>Last 15 min</value></data>
+  <data name="Logs_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Logs_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Logs_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Logs_ExportTitle" xml:space="preserve"><value>Export log lines</value></data>
+  <data name="Logs_ExportFilter" xml:space="preserve"><value>Text files</value></data>
+  <data name="Logs_Streaming" xml:space="preserve"><value>{0} containers streaming · each line keeps its container name</value><comment>{0} = number of containers whose log is being followed</comment></data>
+  <data name="Logs_Empty" xml:space="preserve"><value>No log lines to show</value></data>
+  <data name="Logs_Loop_Title" xml:space="preserve"><value>Restart loop detected</value></data>
+  <data name="Logs_Loop_Text" xml:space="preserve"><value>{0} restarted {1} times in {2} minutes.</value><comment>{0} = container name, {1} = number of restarts, {2} = minutes between the first and last</comment></data>
+  <data name="Logs_Loop_SeeWhy" xml:space="preserve"><value>See why</value></data>
+  <data name="Events_Title" xml:space="preserve"><value>Host event timeline</value></data>
+  <data name="Events_Empty" xml:space="preserve"><value>No recent events</value></data>
+  <data name="Events_Note" xml:space="preserve"><value>Docker keeps only a short history of events, so older ones are not shown here.</value></data>
+  <data name="Time_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Event_Die" xml:space="preserve"><value>die</value></data>
+  <data name="Event_Start" xml:space="preserve"><value>start</value></data>
+  <data name="Event_Stop" xml:space="preserve"><value>stop</value></data>
+  <data name="Event_Restart" xml:space="preserve"><value>restart</value></data>
+  <data name="Event_Oom" xml:space="preserve"><value>out of memory</value></data>
+  <data name="Event_Create" xml:space="preserve"><value>create</value></data>
+  <data name="Event_Destroy" xml:space="preserve"><value>destroy</value></data>
+  <data name="Event_Pull" xml:space="preserve"><value>pull</value></data>
+  <data name="Event_Delete" xml:space="preserve"><value>delete</value></data>
+  <data name="Event_Subject_Exit" xml:space="preserve"><value>{0} exit code {1}</value><comment>{0} = container name, {1} = process exit code</comment></data>
+  <data name="Event_Subject_Network" xml:space="preserve"><value>network {0}</value><comment>{0} = network name</comment></data>
+  <data name="Event_Subject_Volume" xml:space="preserve"><value>volume {0}</value><comment>{0} = volume name</comment></data>
+
   <!-- Volumes screen -->
   <data name="Nav_Volumes" xml:space="preserve"><value>Volumes</value></data>
   <data name="Volume_TypeVolume" xml:space="preserve"><value>Volume</value></data>

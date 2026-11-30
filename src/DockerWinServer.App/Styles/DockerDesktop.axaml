@@ -327,6 +327,46 @@
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
 
+    <!-- ===== Logs & Events ===== -->
+    <Style Selector="Border.logrow">
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="Border.logrow.warn"><Setter Property="Background" Value="{DynamicResource DdLogWarnBgBrush}" /></Style>
+    <Style Selector="Border.logrow.error"><Setter Property="Background" Value="{DynamicResource DdBadBgBrush}" /></Style>
+
+    <!-- Container name cell: a 4px bar and the name, both in the container's own colour -->
+    <Style Selector="Border.logname">
+        <Setter Property="BorderThickness" Value="4,0,0,0" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+    </Style>
+    <Style Selector="Border.logname.s0"><Setter Property="BorderBrush" Value="{DynamicResource DdSeries0Brush}" /></Style>
+    <Style Selector="Border.logname.s1"><Setter Property="BorderBrush" Value="{DynamicResource DdSeries1Brush}" /></Style>
+    <Style Selector="Border.logname.s2"><Setter Property="BorderBrush" Value="{DynamicResource DdSeries2Brush}" /></Style>
+    <Style Selector="Border.logname.s3"><Setter Property="BorderBrush" Value="{DynamicResource DdSeries3Brush}" /></Style>
+    <Style Selector="Border.logname.s4"><Setter Property="BorderBrush" Value="{DynamicResource DdSeries4Brush}" /></Style>
+    <Style Selector="Border.logname.s0 > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdSeries0Brush}" /></Style>
+    <Style Selector="Border.logname.s1 > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdSeries1Brush}" /></Style>
+    <Style Selector="Border.logname.s2 > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdSeries2Brush}" /></Style>
+    <Style Selector="Border.logname.s3 > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdSeries3Brush}" /></Style>
+    <Style Selector="Border.logname.s4 > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdSeries4Brush}" /></Style>
+
+    <Style Selector="TextBlock.sev">
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdInfoBrush}" />
+    </Style>
+    <Style Selector="TextBlock.sev.warn"><Setter Property="Foreground" Value="{DynamicResource DdWarnBrush}" /></Style>
+    <Style Selector="TextBlock.sev.error"><Setter Property="Foreground" Value="{DynamicResource DdBadBrush}" /></Style>
+
+    <!-- Event verbs on the host timeline -->
+    <Style Selector="TextBlock.verb">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdNeutralBrush}" />
+    </Style>
+    <Style Selector="TextBlock.verb.bad"><Setter Property="Foreground" Value="{DynamicResource DdBadBrush}" /></Style>
+    <Style Selector="TextBlock.verb.good"><Setter Property="Foreground" Value="{DynamicResource DdGoodBrush}" /></Style>
+    <Style Selector="TextBlock.verb.info"><Setter Property="Foreground" Value="{DynamicResource DdInfoBrush}" /></Style>
+
     <!-- Status dot -->
     <Style Selector="Ellipse.dot">
         <Setter Property="Width" Value="8" />
