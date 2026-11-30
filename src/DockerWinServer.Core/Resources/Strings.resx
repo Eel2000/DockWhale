@@ -21,7 +21,6 @@
   <data name="Common_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Common_Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Common_Restart" xml:space="preserve"><value>Restart</value></data>
-  <data name="Common_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Common_Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="Common_TryAgain" xml:space="preserve"><value>Try again</value></data>
@@ -34,22 +33,85 @@
   <data name="Nav_Containers" xml:space="preserve"><value>Containers</value></data>
   <data name="Nav_Images" xml:space="preserve"><value>Images</value></data>
   <data name="Nav_Stacks" xml:space="preserve"><value>Stacks</value></data>
-  <data name="Nav_Engine" xml:space="preserve"><value>Engine</value></data>
+
+  <!-- Top bar -->
+  <data name="Search_Global" xml:space="preserve"><value>Search containers and images</value></data>
+  <data name="Host_ThisServer" xml:space="preserve"><value>This server</value></data>
+  <data name="Host_Summary" xml:space="preserve"><value>{0} · build {1}</value><comment>{0} = Windows product name, e.g. Windows Server 2022; {1} = build number, e.g. 20348.2762</comment></data>
+  <data name="Engine_StatusRunning" xml:space="preserve"><value>Engine running · {0}</value><comment>{0} = short engine version, e.g. 28.1</comment></data>
+
+  <!-- Container states, isolation, image-vs-host compatibility -->
+  <data name="State_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="State_Restarting" xml:space="preserve"><value>Restarting</value></data>
+  <data name="State_Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="State_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Isolation_Process" xml:space="preserve"><value>Process</value></data>
+  <data name="Isolation_HyperV" xml:space="preserve"><value>Hyper-V</value></data>
+  <data name="Compat_Matches" xml:space="preserve"><value>Matches host</value></data>
+  <data name="Compat_HyperV" xml:space="preserve"><value>Hyper-V isolated</value></data>
+  <data name="Compat_Mismatch" xml:space="preserve"><value>Build mismatch</value></data>
+  <data name="Runs_SameBuild" xml:space="preserve"><value>Yes, same build</value></data>
+  <data name="Runs_NeedsHyperV" xml:space="preserve"><value>Needs Hyper-V</value></data>
+  <data name="Runs_Unsupported" xml:space="preserve"><value>Newer than this host</value></data>
+  <data name="Common_NotAvailable" xml:space="preserve"><value>n/a</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Delete</value></data>
+
+  <!-- Containers screen -->
+  <data name="Filter_All" xml:space="preserve"><value>All {0}</value><comment>{0} = number of containers</comment></data>
+  <data name="Filter_Running" xml:space="preserve"><value>Running {0}</value><comment>{0} = number of running containers</comment></data>
+  <data name="Filter_Stopped" xml:space="preserve"><value>Stopped {0}</value><comment>{0} = number of stopped containers</comment></data>
+  <data name="Filter_Attention" xml:space="preserve"><value>Needs attention {0}</value><comment>{0} = number of containers needing attention</comment></data>
+  <data name="Containers_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="Containers_ConfirmDelete" xml:space="preserve"><value>Delete {0} selected container(s)? This can't be undone.</value><comment>{0} = number of selected containers</comment></data>
+  <data name="Group_Standalone" xml:space="preserve"><value>Standalone</value></data>
+  <data name="Group_Count" xml:space="preserve"><value>{0} containers</value><comment>{0} = number of containers in the group</comment></data>
+  <data name="Group_StartAll" xml:space="preserve"><value>Start all</value></data>
+  <data name="Group_StopAll" xml:space="preserve"><value>Stop all</value></data>
+  <data name="Col_State" xml:space="preserve"><value>State</value></data>
+  <data name="Col_Isolation" xml:space="preserve"><value>Isolation</value></data>
+  <data name="Col_ImageVsHost" xml:space="preserve"><value>Image vs host</value></data>
+  <data name="Col_Uptime" xml:space="preserve"><value>Uptime</value></data>
+  <data name="Alert_Restarting" xml:space="preserve"><value>{0} keeps restarting.</value><comment>{0} = container name</comment></data>
+  <data name="Alert_CantStart" xml:space="preserve"><value>{0} can't start.</value><comment>{0} = container name</comment></data>
+  <data name="Alert_CantStartDetail" xml:space="preserve"><value>Its image is build {0}, the host is {1}.</value><comment>{0} = image Windows build, {1} = host Windows build</comment></data>
+  <data name="Alert_FixHyperV" xml:space="preserve"><value>Fix with Hyper-V</value></data>
+  <data name="Footer_Containers" xml:space="preserve"><value>{0} containers, {1} running</value><comment>{0} = total containers, {1} = running containers</comment></data>
+  <data name="Footer_Engine" xml:space="preserve"><value>Engine {0}, data root {1}</value><comment>{0} = engine version, {1} = folder where Docker stores its data</comment></data>
+
+  <!-- Images screen -->
+  <data name="Images_HostBanner" xml:space="preserve"><value>This host runs build {0}. Under process isolation, an image only runs if its build number matches. Hyper-V isolation lifts that rule for older images.</value><comment>{0} = host Windows build number</comment></data>
+  <data name="Images_UsedBy" xml:space="preserve"><value>Used by {0}</value><comment>{0} = container names</comment></data>
+  <data name="Images_NotUsed" xml:space="preserve"><value>Not used</value></data>
+  <data name="Col_ImageBuild" xml:space="preserve"><value>Image build</value></data>
+  <data name="Col_RunsOnHost" xml:space="preserve"><value>Runs on this host</value></data>
+  <data name="Images_Detail_NeedsHyperV" xml:space="preserve"><value>Image build {0} does not match host build {1}. Under process isolation Docker would fail to start it. Run it with Hyper-V isolation, or use an image built for this host.</value><comment>{0} = image build, {1} = host build</comment></data>
+  <data name="Images_Detail_Unsupported" xml:space="preserve"><value>Image build {0} is newer than host build {1}. Hyper-V cannot run an image newer than its host. Update this server, or use an older image.</value><comment>{0} = image build, {1} = host build</comment></data>
+  <data name="Images_Detail_Ok" xml:space="preserve"><value>Image build {0} matches this host, so it runs with process isolation.</value><comment>{0} = image build</comment></data>
+
+  <!-- Health screen -->
+  <data name="Nav_Health" xml:space="preserve"><value>Health</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Health_Title" xml:space="preserve"><value>{0} readiness</value><comment>{0} = server name</comment></data>
+  <data name="Health_Passed" xml:space="preserve"><value>{0} of {1} checks pass.</value><comment>{0} = checks that pass, {1} = total checks</comment></data>
+  <data name="Health_Run" xml:space="preserve"><value>Run diagnostics</value></data>
+  <data name="Health_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Health_Attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Health_Failed" xml:space="preserve"><value>Failed</value></data>
+
+  <!-- Settings screen -->
+  <data name="Settings_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Match Windows</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
 
   <!-- Lists: search, filters, empty states, summaries -->
-  <data name="Search_Containers" xml:space="preserve"><value>Search containers</value></data>
-  <data name="Search_Images" xml:space="preserve"><value>Search images</value></data>
-  <data name="Containers_OnlyRunning" xml:space="preserve"><value>Only show running containers</value></data>
   <data name="Containers_Empty" xml:space="preserve"><value>No containers to show</value></data>
   <data name="Images_Empty" xml:space="preserve"><value>No images to show</value></data>
   <data name="Stacks_Empty" xml:space="preserve"><value>No stacks to show</value></data>
-  <data name="Images_Summary" xml:space="preserve"><value>{0} images</value><comment>{0} = number of local images</comment></data>
 
   <!-- Status bar -->
-  <data name="Engine_Running" xml:space="preserve"><value>Engine running</value></data>
   <data name="Engine_Stopped" xml:space="preserve"><value>Engine stopped</value></data>
   <data name="StatusBar_Connection" xml:space="preserve"><value>Connected to {0}</value><comment>{0} = where the engine runs: "this server" (Connection_ThisServer) or a remote address</comment></data>
-  <data name="StatusBar_Version" xml:space="preserve"><value>Docker v{0}</value><comment>{0} = Docker engine version</comment></data>
   <data name="Engine_Connection_Title" xml:space="preserve"><value>Connection</value></data>
 
   <!-- Connection status and errors -->
@@ -81,9 +143,7 @@
   <data name="Engine_ContainersSummary" xml:space="preserve"><value>{0} running of {1}</value><comment>{0} = running containers, {1} = total containers</comment></data>
 
   <!-- Host readiness -->
-  <data name="Readiness_Title" xml:space="preserve"><value>Host readiness</value></data>
   <data name="Readiness_Subtitle" xml:space="preserve"><value>Host OS build {0} · container images must match this build for process isolation</value><comment>{0} = Windows build number</comment></data>
-  <data name="Readiness_Recheck" xml:space="preserve"><value>Re-check</value></data>
   <data name="Readiness_Os_Name" xml:space="preserve"><value>Operating system</value></data>
   <data name="Readiness_Os_Ok" xml:space="preserve"><value>{0} (build {1})</value><comment>{0} = product name, {1} = build number</comment></data>
   <data name="Readiness_Os_TooOld" xml:space="preserve"><value>{0} (build {1}) is older than Windows Server 2019.</value><comment>{0} = product name, {1} = build number</comment></data>
@@ -107,15 +167,11 @@
   <data name="Readiness_Compose_Fix" xml:space="preserve"><value>Open Stacks in the sidebar and choose “Install Docker Compose”.</value></data>
 
   <!-- List column headers -->
-  <data name="Col_ContainerId" xml:space="preserve"><value>Container ID</value></data>
   <data name="Col_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Col_Image" xml:space="preserve"><value>Image</value></data>
   <data name="Col_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Col_Ports" xml:space="preserve"><value>Ports</value></data>
-  <data name="Col_Tag" xml:space="preserve"><value>Tag</value></data>
-  <data name="Col_ImageId" xml:space="preserve"><value>Image ID</value></data>
   <data name="Col_Size" xml:space="preserve"><value>Size</value></data>
-  <data name="Col_Created" xml:space="preserve"><value>Created</value></data>
   <data name="Col_Stack" xml:space="preserve"><value>Stack</value></data>
   <data name="Col_ComposeFile" xml:space="preserve"><value>Compose file</value></data>
 

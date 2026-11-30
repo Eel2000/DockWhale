@@ -1,125 +1,176 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Shared look for the app, modelled on Docker Desktop: sidebar navigation, page headers,
-         table-style lists with per-row icon actions, a search box and an engine status bar. -->
+    <!-- Shared look, taken from the UI proposal in docs/design: Segoe UI at 14px, a grey page with white
+         surfaces and thin borders, Fluent blue accent, small rounded pills, text-weight emphasis. -->
 
-    <!-- Typography -->
+    <!-- ===== Typography ===== -->
     <Style Selector="TextBlock.title">
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="TextBlock.h">
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
     </Style>
+    <Style Selector="TextBlock.small">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
     <Style Selector="TextBlock.th">
         <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.mono">
-        <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace" />
+        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace" />
         <Setter Property="FontSize" Value="12" />
     </Style>
-
-    <!-- Surfaces -->
-    <Style Selector="Border.card">
-        <Setter Property="Background" Value="{DynamicResource DdCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="16" />
+    <Style Selector="TextBlock.link">
+        <Setter Property="Foreground" Value="{DynamicResource DdLinkBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
     </Style>
-    <Style Selector="Border.banner">
-        <Setter Property="Background" Value="{DynamicResource DdBannerBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBadBrush}" />
+
+    <!-- ===== Surfaces ===== -->
+    <Style Selector="Border.surface">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="12,10" />
     </Style>
-    <Style Selector="Border.table">
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.rowhead">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,10" />
+    </Style>
+    <Style Selector="Border.grouphead">
+        <Setter Property="Background" Value="{DynamicResource DdSidebarBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+    <Style Selector="Border.row">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdRowBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+    <Style Selector="Border.row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource DdHoverBrush}" />
+    </Style>
+    <Style Selector="Border.row.selected">
+        <Setter Property="Background" Value="{DynamicResource DdSelectedRowBrush}" />
+    </Style>
+
+    <!-- ===== Pills (state, compatibility, health) ===== -->
+    <Style Selector="Border.pill">
         <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="ClipToBounds" Value="True" />
-    </Style>
-
-    <!-- Status dots -->
-    <Style Selector="Ellipse.dot">
-        <Setter Property="Width" Value="10" />
-        <Setter Property="Height" Value="10" />
-        <Setter Property="Fill" Value="{DynamicResource DdMutedBrush}" />
+        <Setter Property="Padding" Value="10,2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource DdNeutralBgBrush}" />
     </Style>
-    <Style Selector="Ellipse.dot.on">
-        <Setter Property="Fill" Value="{DynamicResource DdGoodBrush}" />
+    <Style Selector="Border.pill > TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdNeutralBrush}" />
     </Style>
+    <Style Selector="Border.pill.good"><Setter Property="Background" Value="{DynamicResource DdGoodBgBrush}" /></Style>
+    <Style Selector="Border.pill.good > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdGoodBrush}" /></Style>
+    <Style Selector="Border.pill.warn"><Setter Property="Background" Value="{DynamicResource DdWarnBgBrush}" /></Style>
+    <Style Selector="Border.pill.warn > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdWarnBrush}" /></Style>
+    <Style Selector="Border.pill.bad"><Setter Property="Background" Value="{DynamicResource DdBadBgBrush}" /></Style>
+    <Style Selector="Border.pill.bad > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdBadBrush}" /></Style>
+    <Style Selector="Border.pill.info"><Setter Property="Background" Value="{DynamicResource DdInfoBgBrush}" /></Style>
+    <Style Selector="Border.pill.info > TextBlock"><Setter Property="Foreground" Value="{DynamicResource DdInfoBrush}" /></Style>
 
-    <!-- Vector icons -->
+    <!-- ===== Alert banners ===== -->
+    <Style Selector="Border.alert">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.alert.warn">
+        <Setter Property="Background" Value="{DynamicResource DdWarnBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdWarnBorderBrush}" />
+    </Style>
+    <Style Selector="Border.alert.warn TextBlock.msg"><Setter Property="Foreground" Value="{DynamicResource DdWarnTextBrush}" /></Style>
+    <Style Selector="Border.alert.bad">
+        <Setter Property="Background" Value="{DynamicResource DdBadBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBadBorderBrush}" />
+    </Style>
+    <Style Selector="Border.alert.bad TextBlock.msg"><Setter Property="Foreground" Value="{DynamicResource DdBadTextBrush}" /></Style>
+    <Style Selector="Border.alert.info">
+        <Setter Property="Background" Value="{DynamicResource DdInfoBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+    </Style>
+    <Style Selector="Border.alert.info TextBlock.msg"><Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" /></Style>
+
+    <!-- ===== Icons ===== -->
     <Style Selector="Path.icon">
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
-        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="None" />
         <Setter Property="Stroke" Value="{DynamicResource DdTextBrush}" />
-        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeThickness" Value="1.4" />
         <Setter Property="StrokeLineCap" Value="Round" />
         <Setter Property="StrokeJoin" Value="Round" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Path.icon.filled">
-        <Setter Property="Fill" Value="{DynamicResource DdTextBrush}" />
-        <Setter Property="Width" Value="13" />
-        <Setter Property="Height" Value="13" />
-    </Style>
-    <Style Selector="Path.icon.muted">
-        <Setter Property="Stroke" Value="{DynamicResource DdMutedBrush}" />
-    </Style>
-    <Style Selector="Path.icon.onaccent">
-        <Setter Property="Stroke" Value="White" />
-    </Style>
-    <Style Selector="Path.icon.ok">
-        <Setter Property="Stroke" Value="{DynamicResource DdGoodBrush}" />
-    </Style>
-    <Style Selector="Path.icon.warn">
-        <Setter Property="Stroke" Value="{DynamicResource DdWarnBrush}" />
-    </Style>
-    <Style Selector="Path.icon.bad">
-        <Setter Property="Stroke" Value="{DynamicResource DdBadBrush}" />
-    </Style>
+    <Style Selector="Path.icon.muted"><Setter Property="Stroke" Value="{DynamicResource DdMutedBrush}" /></Style>
+    <Style Selector="Path.icon.good"><Setter Property="Stroke" Value="{DynamicResource DdGoodBrush}" /></Style>
+    <Style Selector="Path.icon.warn"><Setter Property="Stroke" Value="{DynamicResource DdWarnBrush}" /></Style>
+    <Style Selector="Path.icon.bad"><Setter Property="Stroke" Value="{DynamicResource DdBadBrush}" /></Style>
+    <Style Selector="Path.icon.onaccent"><Setter Property="Stroke" Value="White" /></Style>
 
-    <!-- Buttons -->
-    <Style Selector="Button.icon">
-        <Setter Property="Width" Value="32" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- ===== Buttons ===== -->
+    <Style Selector="Button.btn">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="FontSize" Value="13" />
     </Style>
-    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource DdHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
-    <Style Selector="Button.icon:disabled">
-        <Setter Property="Opacity" Value="0.4" />
+    <Style Selector="Button.btn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="Button.btn.danger"><Setter Property="Foreground" Value="{DynamicResource DdBadBrush}" /></Style>
+    <Style Selector="Button.btn.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource DdBadBrush}" />
     </Style>
 
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource DdAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentHoverBrush}" />
         <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
@@ -130,43 +181,95 @@
         <Setter Property="Opacity" Value="0.5" />
     </Style>
 
-    <Style Selector="Button.secondary">
+    <!-- Borderless link-style button (Start all / Stop all / Fix with Hyper-V) -->
+    <Style Selector="Button.linkbtn">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource DdLinkBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.linkbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource DdLinkBrush}" />
+    </Style>
+
+    <!-- Filter chips (All / Running / Stopped / Needs attention) -->
+    <Style Selector="Button.chip">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="FontSize" Value="13" />
     </Style>
-    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.chip.active">
+        <Setter Property="Background" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource DdHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
-
-    <Style Selector="StackPanel.toolbar > Button">
-        <Setter Property="Margin" Value="0,0,8,0" />
+    <Style Selector="Button.chip.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DdAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
     </Style>
 
-    <!-- Search box -->
-    <Style Selector="TextBox.search">
-        <Setter Property="Background" Value="{DynamicResource DdInputBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="36,8,12,8" />
-        <Setter Property="MinHeight" Value="36" />
+    <!-- Top bar controls (host chip, global search) -->
+    <Style Selector="Button.hostchip">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.hostchip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DdHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+    </Style>
+    <Style Selector="Border.searchbox">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="Border.kbd">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,1" />
     </Style>
 
-    <!-- Sidebar navigation -->
+    <!-- Plain text inputs inside surfaces -->
+    <Style Selector="TextBox.plain">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.plain:pointerover /template/ Border#PART_BorderElement, TextBox.plain:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- ===== Sidebar navigation ===== -->
     <Style Selector="ListBox.nav">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
     </Style>
     <Style Selector="ListBox.nav > ListBoxItem">
-        <Setter Property="Padding" Value="12,10" />
-        <Setter Property="Margin" Value="0,2" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="ListBox.nav > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -174,11 +277,15 @@
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="ListBox.nav > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource DdSelectedBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DdNavActiveBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdLinkBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:selected Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource DdLinkBrush}" />
     </Style>
 
-    <!-- Table-style lists (rows with a bottom hairline) -->
+    <!-- Plain list inside a surface (Images, Stacks) -->
     <Style Selector="ListBox.table">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -186,11 +293,12 @@
     </Style>
     <Style Selector="ListBox.table > ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Padding" Value="16,8" />
         <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="44" />
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdRowBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="ListBox.table > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -198,16 +306,16 @@
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
     <Style Selector="ListBox.table > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource DdSelectedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DdSelectedRowBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
     </Style>
 
-    <!-- Status-bar chip -->
-    <Style Selector="Border.chip">
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="10,3" />
-        <Setter Property="Background" Value="{DynamicResource DdCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+    <!-- Status dot -->
+    <Style Selector="Ellipse.dot">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Fill" Value="{DynamicResource DdMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <Style Selector="Ellipse.dot.on"><Setter Property="Fill" Value="{DynamicResource DdGoodBrush}" /></Style>
 </Styles>

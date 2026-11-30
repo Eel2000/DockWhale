@@ -21,6 +21,9 @@ public sealed class AppSettings
     public EngineChoice EngineChoice { get; set; }
     public string? Endpoint { get; set; }
 
+    /// <summary>"system" (match Windows), "light" or "dark".</summary>
+    public string Theme { get; set; } = "system";
+
     public static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DockerWinServer", "settings.json");

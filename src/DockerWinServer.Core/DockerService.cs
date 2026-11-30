@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using Docker.DotNet;
@@ -72,46 +73,115 @@ public sealed class DockerService : IDisposable
 
     private DockerClient Client => _client ?? throw new InvalidOperationException(Strings.Error_NotConnected);
 
+    private int? _hostBuild;
+    private string _defaultIsolation = "";
+
+    /// <summary>The engine host's Windows build (from the engine itself, so it is right for remote servers too).</summary>
+    public int? HostBuild => _hostBuild;
+
     public async Task<EngineInfo> GetEngineInfoAsync(CancellationToken ct = default)
     {
         var version = await Client.System.GetVersionAsync(ct);
         var info = await Client.System.GetSystemInfoAsync(ct);
+
+        _hostBuild = WindowsBuild.ParseKernelBuild(info.KernelVersion);
+        _defaultIsolation = info.Isolation ?? "";
+
         return new EngineInfo(
             version.Version,
             version.APIVersion,
             $"{info.OperatingSystem} ({info.OSType}/{info.Architecture})",
             info.KernelVersion,
-            info.Isolation ?? "",
+            _defaultIsolation,
             (int)info.ContainersRunning,
             (int)info.Containers,
-            (int)info.Images);
+            (int)info.Images,
+            info.Name ?? "",
+            _hostBuild,
+            info.DockerRootDir ?? "");
     }
 
+    /// <summary>
+    /// Containers with the Windows details the UI needs: isolation, whether the image build matches the host,
+    /// uptime, and the Compose project. Each extra lookup is best effort: a failure leaves that field blank.
+    /// </summary>
     public async Task<IReadOnlyList<ContainerItem>> ListContainersAsync(CancellationToken ct = default)
     {
         var list = await Client.Containers.ListContainersAsync(new ContainersListParameters { All = true }, ct);
-        return list
-            .Select(c => new ContainerItem(
+        var images = new Dictionary<string, Task<ImageInspectResponse?>>();
+        var gate = new SemaphoreSlim(6);
+        var now = DateTime.UtcNow;
+
+        Task<ImageInspectResponse?> InspectImage(string id)
+        {
+            lock (images)
+            {
+                if (!images.TryGetValue(id, out var task))
+                    images[id] = task = TryAsync(() => Client.Images.InspectImageAsync(id, ct));
+                return task;
+            }
+        }
+
+        var items = await Task.WhenAll(list.Select(async c =>
+        {
+            ContainerInspectResponse? inspect;
+            await gate.WaitAsync(ct);
+            try { inspect = await TryAsync(() => Client.Containers.InspectContainerAsync(c.ID, ct)); }
+            finally { gate.Release(); }
+
+            var image = string.IsNullOrEmpty(c.ImageID) ? null : await InspectImage(c.ImageID);
+            var isolation = WindowsBuild.NormalizeIsolation(inspect?.HostConfig?.Isolation, _defaultIsolation);
+            var compat = WindowsBuild.CompatFor(WindowsBuild.Runs(image?.Os, image?.OsVersion, _hostBuild), isolation);
+
+            DateTime? started = c.State == "running"
+                && DateTime.TryParse(inspect?.State?.StartedAt, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var s)
+                ? s : null;
+
+            var project = c.Labels is not null && c.Labels.TryGetValue("com.docker.compose.project", out var p) ? p : "";
+
+            return new ContainerItem(
                 c.ID,
                 c.Names?.FirstOrDefault()?.TrimStart('/') ?? c.ID[..Math.Min(12, c.ID.Length)],
                 c.Image,
                 c.State,
                 c.Status,
                 string.Join(", ", (c.Ports ?? [])
-                    .Where(p => p.PublicPort != 0)
-                    .Select(p => $"{p.PublicPort}->{p.PrivatePort}/{p.Type}")),
-                c.Created))
-            .OrderByDescending(c => c.IsRunning)
+                    .Where(port => port.PublicPort != 0)
+                    .Select(port => $"{port.PublicPort}→{port.PrivatePort}")),
+                c.Created,
+                project,
+                isolation,
+                compat,
+                c.ImageID ?? "",
+                WindowsBuild.FormatUptime(started, now),
+                image?.OsVersion ?? "");
+        }));
+
+        return items
+            .OrderBy(c => c.Project.Length == 0) // compose projects first, standalone last
+            .ThenBy(c => c.Project, StringComparer.OrdinalIgnoreCase)
+            .ThenByDescending(c => c.IsRunning)
             .ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
-    public async Task<IReadOnlyList<ImageItem>> ListImagesAsync(CancellationToken ct = default)
+    /// <summary>Images with their Windows build and whether they run on this host. Pass the containers to fill "used by".</summary>
+    public async Task<IReadOnlyList<ImageItem>> ListImagesAsync(IReadOnlyList<ContainerItem>? containers = null, CancellationToken ct = default)
     {
         var list = await Client.Images.ListImagesAsync(new ImagesListParameters { All = false }, ct);
+        var inspected = await Task.WhenAll(list.Select(async img =>
+            (img.ID, Info: await TryAsync(() => Client.Images.InspectImageAsync(img.ID, ct)))));
+        var byId = inspected.ToDictionary(x => x.ID, x => x.Info);
+
         var items = new List<ImageItem>();
         foreach (var img in list)
         {
+            byId.TryGetValue(img.ID, out var info);
+            var osVersion = info?.OsVersion ?? "";
+            var runs = WindowsBuild.Runs(info?.Os, osVersion, _hostBuild);
+            var usedBy = string.Join(", ", (containers ?? []).Where(c => c.ImageId == img.ID).Select(c => c.Name));
+
             var tags = img.RepoTags is { Count: > 0 } ? img.RepoTags : ["<none>:<none>"];
             foreach (var repoTag in tags)
             {
@@ -119,10 +189,16 @@ public sealed class DockerService : IDisposable
                 var (repo, tag) = idx > 0 && !repoTag[idx..].Contains('/')
                     ? (repoTag[..idx], repoTag[(idx + 1)..])
                     : (repoTag, "latest");
-                items.Add(new ImageItem(img.ID, repo, tag, img.Size, img.Created));
+                items.Add(new ImageItem(img.ID, repo, tag, img.Size, img.Created, osVersion, runs, usedBy));
             }
         }
         return items.OrderBy(i => i.Repository, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Tag).ToList();
+    }
+
+    private static async Task<T?> TryAsync<T>(Func<Task<T>> action) where T : class
+    {
+        try { return await action(); }
+        catch (Exception) { return null; }
     }
 
     public Task StartContainerAsync(string id, CancellationToken ct = default)

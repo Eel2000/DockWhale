@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Styling;
 using AsyncAwaitBestPractices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -22,6 +24,7 @@ public partial class MainViewModel : ViewModelBase
 
     private IReadOnlyList<ContainerItem> _allContainers = [];
     private IReadOnlyList<ImageItem> _allImages = [];
+    private readonly HashSet<string> _selectedIds = [];
 
     public MainViewModel()
     {
@@ -30,6 +33,16 @@ public partial class MainViewModel : ViewModelBase
         ShowEndpoint = _settings.EngineChoice == EngineChoice.Skipped || !string.IsNullOrEmpty(_settings.Endpoint);
         HostVersion = HostReadiness.HostOsVersion();
         Compose = new ComposeViewModel(() => _docker.Endpoint, ReloadSilentlyAsync);
+
+        ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
+        ApplyTheme();
+
+        // The Health summary ("6 of 7 checks pass") must follow the list itself, not depend on who changed it.
+        Checks.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HealthSummary));
+            OnPropertyChanged(nameof(HasProblems));
+        };
 
         Setup.Finished += OnSetupFinished;
         // Show the wizard immediately when it may be needed, so the main UI never flashes before it.
@@ -46,72 +59,245 @@ public partial class MainViewModel : ViewModelBase
 
     // ---- Navigation -------------------------------------------------------------------------------------------
 
-    /// <summary>Selected sidebar page: 0 Containers, 1 Images, 2 Stacks, 3 Engine.</summary>
+    /// <summary>Selected sidebar page: 0 Containers, 1 Images, 2 Stacks, 3 Health, 4 Settings.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsStacksPage), nameof(IsEnginePage))]
+    [NotifyPropertyChangedFor(nameof(IsContainersPage), nameof(IsImagesPage), nameof(IsStacksPage), nameof(IsHealthPage), nameof(IsSettingsPage))]
     public partial int SelectedTab { get; set; }
 
     public bool IsContainersPage => SelectedTab == 0;
     public bool IsImagesPage => SelectedTab == 1;
     public bool IsStacksPage => SelectedTab == 2;
-    public bool IsEnginePage => SelectedTab == 3;
+    public bool IsHealthPage => SelectedTab == 3;
+    public bool IsSettingsPage => SelectedTab == 4;
 
-    // ---- Lists (what the user sees: already filtered) ---------------------------------------------------------
+    [RelayCommand]
+    private void OpenSettings() => SelectedTab = 4;
 
-    public ObservableCollection<ContainerItem> Containers { get; } = [];
-    public ObservableCollection<ImageItem> Images { get; } = [];
-    public ObservableCollection<ReadinessCheck> Checks { get; } = [];
+    // ---- Search and filters -----------------------------------------------------------------------------------
 
-    [ObservableProperty] public partial string ContainerFilter { get; set; } = "";
-    [ObservableProperty] public partial bool OnlyRunning { get; set; }
-    [ObservableProperty] public partial string ImageFilter { get; set; } = "";
+    /// <summary>The global search box; filters both the container and image lists.</summary>
+    [ObservableProperty] public partial string SearchText { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFilterAll), nameof(IsFilterRunning), nameof(IsFilterStopped), nameof(IsFilterAttention))]
+    public partial ContainerFilterKind Filter { get; set; } = ContainerFilterKind.All;
+
+    public bool IsFilterAll => Filter == ContainerFilterKind.All;
+    public bool IsFilterRunning => Filter == ContainerFilterKind.Running;
+    public bool IsFilterStopped => Filter == ContainerFilterKind.Stopped;
+    public bool IsFilterAttention => Filter == ContainerFilterKind.Attention;
+
+    [ObservableProperty] public partial string AllChipText { get; set; } = Strings.Filter_All.Fmt(0);
+    [ObservableProperty] public partial string RunningChipText { get; set; } = Strings.Filter_Running.Fmt(0);
+    [ObservableProperty] public partial string StoppedChipText { get; set; } = Strings.Filter_Stopped.Fmt(0);
+    [ObservableProperty] public partial string AttentionChipText { get; set; } = Strings.Filter_Attention.Fmt(0);
+
+    [RelayCommand]
+    private void SetFilter(ContainerFilterKind kind) => Filter = kind;
+
+    partial void OnSearchTextChanged(string value)
+    {
+        RebuildContainers();
+        RebuildImages();
+    }
+
+    partial void OnFilterChanged(ContainerFilterKind value) => RebuildContainers();
+
+    // ---- Containers -------------------------------------------------------------------------------------------
+
+    public ObservableCollection<ContainerGroup> Groups { get; } = [];
+    public ObservableCollection<AlertItem> Alerts { get; } = [];
 
     [ObservableProperty] public partial bool HasNoContainers { get; set; } = true;
-    [ObservableProperty] public partial bool HasNoImages { get; set; } = true;
-    [ObservableProperty] public partial string ImagesSummary { get; set; } = "";
+    [ObservableProperty] public partial string FooterContainers { get; set; } = "";
 
-    [ObservableProperty] public partial ContainerItem? SelectedContainer { get; set; }
-    [ObservableProperty] public partial ImageItem? SelectedImage { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyCanExecuteChangedFor(nameof(StartSelectedCommand), nameof(StopSelectedCommand), nameof(RestartSelectedCommand), nameof(AskDeleteCommand))]
+    public partial int SelectedCount { get; set; }
 
-    partial void OnContainerFilterChanged(string value) => ApplyContainerFilter();
-    partial void OnOnlyRunningChanged(bool value) => ApplyContainerFilter();
-    partial void OnImageFilterChanged(string value) => ApplyImageFilter();
+    public bool HasSelection => SelectedCount > 0;
 
-    private void ApplyContainerFilter()
+    [ObservableProperty] public partial bool ShowDeleteConfirm { get; set; }
+    [ObservableProperty] public partial string DeleteConfirmText { get; set; } = "";
+
+    private IEnumerable<ContainerItem> SelectedItems() =>
+        Groups.SelectMany(g => g.Rows).Where(r => r.IsSelected).Select(r => r.Item);
+
+    private void OnSelectionChanged()
     {
-        var term = ContainerFilter?.Trim() ?? "";
-        var visible = _allContainers.Where(c =>
-            (!OnlyRunning || c.IsRunning) &&
-            (term.Length == 0 ||
-             c.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-             c.Image.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-             c.Id.StartsWith(term, StringComparison.OrdinalIgnoreCase))).ToList();
-
-        var selectedId = SelectedContainer?.Id;
-        Containers.Clear();
-        foreach (var c in visible) Containers.Add(c);
-        SelectedContainer = Containers.FirstOrDefault(c => c.Id == selectedId);
-        HasNoContainers = Containers.Count == 0;
+        _selectedIds.Clear();
+        foreach (var item in SelectedItems()) _selectedIds.Add(item.Id);
+        SelectedCount = _selectedIds.Count;
+        if (SelectedCount == 0) ShowDeleteConfirm = false;
     }
 
-    private void ApplyImageFilter()
+    private void RebuildContainers()
     {
-        var term = ImageFilter?.Trim() ?? "";
+        var term = SearchText?.Trim() ?? "";
+        bool Matches(ContainerItem c) =>
+            term.Length == 0
+            || c.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || c.Image.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || c.Project.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || c.Id.StartsWith(term, StringComparison.OrdinalIgnoreCase);
+
+        // Chip counts describe the whole server, like the design, so they ignore the search box and the chosen chip.
+        AllChipText = Strings.Filter_All.Fmt(_allContainers.Count);
+        RunningChipText = Strings.Filter_Running.Fmt(_allContainers.Count(c => c.StateKind == ContainerStateKind.Running));
+        StoppedChipText = Strings.Filter_Stopped.Fmt(_allContainers.Count(c => c.StateKind is ContainerStateKind.Stopped or ContainerStateKind.Failed));
+        AttentionChipText = Strings.Filter_Attention.Fmt(_allContainers.Count(c => c.StateKind is ContainerStateKind.Restarting or ContainerStateKind.Failed));
+
+        var visible = _allContainers.Where(Matches).Where(c => Filter switch
+        {
+            ContainerFilterKind.Running => c.StateKind == ContainerStateKind.Running,
+            ContainerFilterKind.Stopped => c.StateKind is ContainerStateKind.Stopped or ContainerStateKind.Failed,
+            ContainerFilterKind.Attention => c.StateKind is ContainerStateKind.Restarting or ContainerStateKind.Failed,
+            _ => true,
+        });
+
+        _selectedIds.IntersectWith(_allContainers.Select(c => c.Id));
+
+        Groups.Clear();
+        foreach (var g in visible
+                     .GroupBy(c => c.Project)
+                     .OrderBy(g => g.Key.Length == 0)
+                     .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            var standalone = g.Key.Length == 0;
+            Groups.Add(new ContainerGroup(
+                standalone ? Strings.Group_Standalone : g.Key,
+                standalone,
+                g.Select(c => new ContainerRow(c, _selectedIds.Contains(c.Id), OnSelectionChanged))));
+        }
+
+        SelectedCount = Groups.SelectMany(x => x.Rows).Count(r => r.IsSelected);
+        HasNoContainers = Groups.Count == 0;
+        FooterContainers = Strings.Footer_Containers.Fmt(_allContainers.Count, _allContainers.Count(c => c.IsRunning));
+        RebuildAlerts();
+    }
+
+    private void RebuildAlerts()
+    {
+        Alerts.Clear();
+        foreach (var c in _allContainers.Where(c => c.StateKind == ContainerStateKind.Restarting))
+            Alerts.Add(new AlertItem(false, Strings.Alert_Restarting.Fmt(c.Name), "", "", 0));
+
+        foreach (var c in _allContainers.Where(c => c.StateKind == ContainerStateKind.Failed && c.Compat == Compat.Mismatch))
+            Alerts.Add(new AlertItem(true, Strings.Alert_CantStart.Fmt(c.Name),
+                Strings.Alert_CantStartDetail.Fmt(WindowsBuild.ParseBuild(c.ImageOsVersion), Engine?.HostBuild),
+                Strings.Alert_FixHyperV, 1));
+    }
+
+    [RelayCommand]
+    private void OpenAlertTarget(AlertItem? alert)
+    {
+        if (alert is not null) SelectedTab = alert.TargetTab;
+    }
+
+    private bool CanActOnSelection() => HasSelection && IsConnected;
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelection))]
+    private Task StartSelectedAsync() => RunOn(SelectedItems().Where(c => !c.IsRunning), id => _docker.StartContainerAsync(id));
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelection))]
+    private Task StopSelectedAsync() => RunOn(SelectedItems().Where(c => c.IsRunning), id => _docker.StopContainerAsync(id));
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelection))]
+    private Task RestartSelectedAsync() => RunOn(SelectedItems(), id => _docker.RestartContainerAsync(id));
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelection))]
+    private void AskDelete()
+    {
+        DeleteConfirmText = Strings.Containers_ConfirmDelete.Fmt(SelectedCount);
+        ShowDeleteConfirm = true;
+    }
+
+    [RelayCommand]
+    private void CancelDelete() => ShowDeleteConfirm = false;
+
+    // Not forced: the engine refuses to remove a running container, which is the safe default.
+    [RelayCommand]
+    private async Task ConfirmDeleteAsync()
+    {
+        ShowDeleteConfirm = false;
+        await RunOn(SelectedItems(), id => _docker.RemoveContainerAsync(id, force: false));
+    }
+
+    [RelayCommand]
+    private Task StartGroupAsync(ContainerGroup? group) =>
+        RunOn(group?.Rows.Select(r => r.Item).Where(c => !c.IsRunning) ?? [], id => _docker.StartContainerAsync(id));
+
+    [RelayCommand]
+    private Task StopGroupAsync(ContainerGroup? group) =>
+        RunOn(group?.Rows.Select(r => r.Item).Where(c => c.IsRunning) ?? [], id => _docker.StopContainerAsync(id));
+
+    private async Task RunOn(IEnumerable<ContainerItem> containers, Func<string, Task> action)
+    {
+        var targets = containers.ToList(); // snapshot: the lists are rebuilt after each action
+        if (targets.Count == 0) return;
+        await Guard(async () =>
+        {
+            foreach (var c in targets) await action(c.Id);
+            await LoadAllAsync();
+        });
+    }
+
+    // ---- Images -----------------------------------------------------------------------------------------------
+
+    public ObservableCollection<ImageItem> Images { get; } = [];
+
+    [ObservableProperty] public partial bool HasNoImages { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasImageDetail), nameof(ImageDetailTitle), nameof(ImageDetailText), nameof(ImageDetailIsBad))]
+    public partial ImageItem? SelectedImage { get; set; }
+
+    /// <summary>The explanatory banner: this host's build and the rule for process isolation.</summary>
+    public string ImagesBanner => Engine?.HostBuild is { } build ? Strings.Images_HostBanner.Fmt(build) : "";
+    public bool HasImagesBanner => Engine?.HostBuild is not null;
+
+    public bool HasImageDetail => SelectedImage is { HasRuns: true };
+    public string ImageDetailTitle => SelectedImage?.FullName ?? "";
+    public bool ImageDetailIsBad => SelectedImage is { Runs: ImageRuns.NeedsHyperV or ImageRuns.Unsupported };
+
+    public string ImageDetailText => SelectedImage switch
+    {
+        { Runs: ImageRuns.NeedsHyperV } i => Strings.Images_Detail_NeedsHyperV.Fmt(WindowsBuild.ParseBuild(i.OsVersion), Engine?.HostBuild),
+        { Runs: ImageRuns.Unsupported } i => Strings.Images_Detail_Unsupported.Fmt(WindowsBuild.ParseBuild(i.OsVersion), Engine?.HostBuild),
+        { Runs: ImageRuns.SameBuild } i => Strings.Images_Detail_Ok.Fmt(WindowsBuild.ParseBuild(i.OsVersion)),
+        _ => "",
+    };
+
+    private void RebuildImages()
+    {
+        var term = SearchText?.Trim() ?? "";
         var visible = _allImages.Where(i =>
-            term.Length == 0 ||
-            i.Repository.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            i.Tag.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            i.ShortId.StartsWith(term, StringComparison.OrdinalIgnoreCase)).ToList();
+            term.Length == 0
+            || i.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || i.UsedBy.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || i.ShortId.StartsWith(term, StringComparison.OrdinalIgnoreCase)).ToList();
 
         var selectedId = SelectedImage?.Id;
+        var selectedTag = SelectedImage?.Tag;
         Images.Clear();
         foreach (var i in visible) Images.Add(i);
-        SelectedImage = Images.FirstOrDefault(i => i.Id == selectedId);
+        SelectedImage = Images.FirstOrDefault(i => i.Id == selectedId && i.Tag == selectedTag);
         HasNoImages = Images.Count == 0;
-        ImagesSummary = Strings.Images_Summary.Fmt(_allImages.Count);
     }
 
-    // ---- Connection and status bar ----------------------------------------------------------------------------
+    [RelayCommand]
+    private async Task RemoveImageAsync(ImageItem? image)
+    {
+        if (image is null) return;
+        await Guard(async () =>
+        {
+            await _docker.RemoveImageAsync(image.Id, force: false);
+            await LoadAllAsync();
+        });
+    }
+
+    // ---- Engine, host chip, status bar ------------------------------------------------------------------------
 
     public string HostVersion { get; }
 
@@ -124,28 +310,51 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial bool ShowEndpoint { get; set; }
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
-    [ObservableProperty] public partial bool IsConnected { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StartSelectedCommand), nameof(StopSelectedCommand), nameof(RestartSelectedCommand), nameof(AskDeleteCommand))]
+    public partial bool IsConnected { get; set; }
+
     [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
     [ObservableProperty] public partial EngineInfo? Engine { get; set; }
 
-    /// <summary>Status bar, left: "Engine running" / "Engine stopped".</summary>
-    public string EngineStatusText => IsConnected ? Strings.Engine_Running : Strings.Engine_Stopped;
+    /// <summary>Host chip, name part: the server's own name, or "This server" until we know it.</summary>
+    public string HostName => Engine is { HostName.Length: > 0 } e ? e.HostName : Strings.Host_ThisServer;
 
-    /// <summary>Status bar, right: where we are connected, in plain words. Never shows how the local engine is reached.</summary>
+    /// <summary>Host chip, detail part: "Windows Server 2022 · build 20348.2762".</summary>
+    public string HostSummary => Engine?.HostSummary ?? Strings.Status_NotConnected;
+
+    /// <summary>Top bar, right: "Engine running · 28.1" or "Engine stopped".</summary>
+    public string EngineStatusLine => IsConnected && Engine is not null
+        ? Strings.Engine_StatusRunning.Fmt(Engine.ShortVersion)
+        : Strings.Engine_Stopped;
+
+    /// <summary>Footer line: "Engine 28.1.1, data root D:\docker".</summary>
+    public string FooterEngine => Engine is null ? "" : Strings.Footer_Engine.Fmt(Engine.Version, Engine.DataRoot);
+
+    /// <summary>Where we are connected, in plain words. Never shows how the local engine is reached.</summary>
     public string ConnectionText => IsConnected
         ? Strings.StatusBar_Connection.Fmt(UserText.DescribeEndpoint(_docker.Endpoint))
         : Strings.Status_NotConnected;
 
-    public string EngineVersionText => Engine is null ? "" : Strings.StatusBar_Version.Fmt(Engine.Version);
-
     partial void OnIsConnectedChanged(bool value)
     {
-        OnPropertyChanged(nameof(EngineStatusText));
+        OnPropertyChanged(nameof(EngineStatusLine));
         OnPropertyChanged(nameof(ConnectionText));
     }
 
-    partial void OnEngineChanged(EngineInfo? value) => OnPropertyChanged(nameof(EngineVersionText));
+    partial void OnEngineChanged(EngineInfo? value)
+    {
+        OnPropertyChanged(nameof(HostName));
+        OnPropertyChanged(nameof(HostSummary));
+        OnPropertyChanged(nameof(EngineStatusLine));
+        OnPropertyChanged(nameof(FooterEngine));
+        OnPropertyChanged(nameof(ImagesBanner));
+        OnPropertyChanged(nameof(HasImagesBanner));
+        OnPropertyChanged(nameof(HealthTitle));
+        OnPropertyChanged(nameof(ImageDetailText));
+    }
 
     [RelayCommand]
     private async Task ToggleEndpointAsync()
@@ -160,7 +369,39 @@ public partial class MainViewModel : ViewModelBase
         await ConnectAsync();
     }
 
+    // ---- Health -----------------------------------------------------------------------------------------------
+
+    public ObservableCollection<ReadinessCheck> Checks { get; } = [];
+
     public bool HasProblems => Checks.Any(c => c.Status == CheckStatus.Error);
+    public string HealthTitle => Strings.Health_Title.Fmt(HostName);
+    public string HealthSummary => Strings.Health_Passed.Fmt(Checks.Count(c => c.IsOk), Checks.Count);
+
+    // ---- Appearance -------------------------------------------------------------------------------------------
+
+    /// <summary>0 = match Windows, 1 = light, 2 = dark.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsThemeSystem), nameof(IsThemeLight), nameof(IsThemeDark))]
+    public partial int ThemeIndex { get; set; }
+
+    public bool IsThemeSystem { get => ThemeIndex == 0; set { if (value) ThemeIndex = 0; } }
+    public bool IsThemeLight { get => ThemeIndex == 1; set { if (value) ThemeIndex = 1; } }
+    public bool IsThemeDark { get => ThemeIndex == 2; set { if (value) ThemeIndex = 2; } }
+
+    partial void OnThemeIndexChanged(int value)
+    {
+        ApplyTheme();
+        _settings.Theme = value switch { 1 => "light", 2 => "dark", _ => "system" };
+        _settings.Save();
+    }
+
+    private void ApplyTheme()
+    {
+        if (Application.Current is { } app)
+            app.RequestedThemeVariant = ThemeIndex switch { 1 => ThemeVariant.Light, 2 => ThemeVariant.Dark, _ => ThemeVariant.Default };
+    }
+
+    // ---- Startup and connection -------------------------------------------------------------------------------
 
     /// <summary>
     /// The user skipped setup but has not pointed the app at another server. If this server still has no engine,
@@ -238,6 +479,7 @@ public partial class MainViewModel : ViewModelBase
             : new ReadinessCheck(Strings.Readiness_Compose_Name, CheckStatus.Warning,
                 Strings.Readiness_Compose_Missing, Strings.Readiness_Compose_Fix));
         OnPropertyChanged(nameof(HasProblems));
+        OnPropertyChanged(nameof(HealthSummary));
     }
 
     [RelayCommand]
@@ -264,8 +506,8 @@ public partial class MainViewModel : ViewModelBase
                 Engine = null;
                 _allContainers = [];
                 _allImages = [];
-                ApplyContainerFilter();
-                ApplyImageFilter();
+                RebuildContainers();
+                RebuildImages();
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
@@ -313,45 +555,9 @@ public partial class MainViewModel : ViewModelBase
     {
         Engine = await _docker.GetEngineInfoAsync();
         _allContainers = await _docker.ListContainersAsync();
-        _allImages = await _docker.ListImagesAsync();
-        ApplyContainerFilter();
-        ApplyImageFilter();
-    }
-
-    // ---- Per-row actions: each command receives the row it was clicked on -------------------------------------
-
-    [RelayCommand]
-    private Task StartContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.StartContainerAsync(id));
-
-    [RelayCommand]
-    private Task StopContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.StopContainerAsync(id));
-
-    [RelayCommand]
-    private Task RestartContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.RestartContainerAsync(id));
-
-    // Not forced: the engine refuses to remove a running container, which is the safe default.
-    [RelayCommand]
-    private Task RemoveContainerAsync(ContainerItem? item) => ContainerAction(item, id => _docker.RemoveContainerAsync(id, force: false));
-
-    [RelayCommand]
-    private async Task RemoveImageAsync(ImageItem? image)
-    {
-        if (image is null) return;
-        await Guard(async () =>
-        {
-            await _docker.RemoveImageAsync(image.Id, force: false);
-            await LoadAllAsync();
-        });
-    }
-
-    private async Task ContainerAction(ContainerItem? container, Func<string, Task> action)
-    {
-        if (container is null) return;
-        await Guard(async () =>
-        {
-            await action(container.Id);
-            await LoadAllAsync();
-        });
+        _allImages = await _docker.ListImagesAsync(_allContainers);
+        RebuildContainers();
+        RebuildImages();
     }
 
     private async Task Guard(Func<Task> work, Func<Exception, string>? describeError = null)
