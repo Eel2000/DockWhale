@@ -342,6 +342,10 @@
   <data name="Pull_Err_Platform" xml:space="preserve"><value>This image has no version for this server's operating system.</value></data>
   <data name="Pull_Err_Offline" xml:space="preserve"><value>Could not reach the registry. Check this server's internet connection.</value></data>
   <data name="Pull_Err_Unknown" xml:space="preserve"><value>The engine did not say why.</value></data>
+  <data name="Windows_BuildN" xml:space="preserve"><value>Windows build {0}</value><comment>{0} = Windows build number</comment></data>
+  <data name="Err_WindowsVersion" xml:space="preserve"><value>This image is built for {0}, but this server runs {1}. A server can only run images built for its own Windows version, or older ones with Hyper-V isolation, never newer ones. Look for a version of the image built for {1}, for example a tag ending in {2}, or update this server.</value><comment>{0} = Windows version of the image, {1} = Windows version of this server, {2} = tag suffix such as ltsc2019</comment></data>
+  <data name="Err_WindowsVersionNoTag" xml:space="preserve"><value>This image is built for {0}, but this server runs {1}. A server can only run images built for its own Windows version, or older ones with Hyper-V isolation, never newer ones. Look for a version of the image built for {1}, or update this server.</value><comment>{0} = Windows version of the image, {1} = Windows version of this server</comment></data>
+  <data name="Err_OsMismatch" xml:space="preserve"><value>The image was built for a different Windows version than this server, so it cannot start with the default isolation. If the image is older than this server, choose Hyper-V isolation; otherwise use an image built for this server.</value></data>
   <data name="Stacks_Empty" xml:space="preserve"><value>No stacks to show</value></data>
 
   <!-- Status bar -->
