@@ -65,5 +65,5 @@ version to replace.
 
 ## Not done yet
 
-- A connected signing account: the pipeline signs automatically once the secrets exist, see [SIGNING.md](SIGNING.md). Until then the exe and MSI trigger SmartScreen.
+- A connected SignPath account: the pipeline signs automatically once the secrets exist, see [SIGNING.md](SIGNING.md). Until then the exe and MSI trigger SmartScreen.
 - Testing against a live Docker engine on a real Windows Server.
