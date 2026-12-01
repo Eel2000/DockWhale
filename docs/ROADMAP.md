@@ -51,8 +51,8 @@ service that collects data, or a background process started with the app.
 1. **Test on a real Windows Server.** Nothing that talks to Docker has run against a live engine yet: start/stop, logs, exec,
    files, stats, pull, run, build, push, and the engine and Compose installers. Do this before adding more.
 2. **Install test by hand**: run the MSI as an administrator, upgrade from the previous version, uninstall.
-3. **Code signing**, so SmartScreen stops warning on every download.
-4. **Choose a license** and add it to the repository.
+3. **Code signing**, so SmartScreen stops warning on every download. The pipeline is ready (SignPath Foundation, see [SIGNING.md](SIGNING.md)); what is left is the application to SignPath and adding two secrets.
+4. ~~Choose a license~~ Done: GPL-3.0.
 5. **Auto-update** or an update notice inside the app.
 
 ## Order of work
