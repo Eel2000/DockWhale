@@ -136,7 +136,7 @@ exercised end to end against a live Docker engine. Expect rough edges and please
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Eliezer Bwana.
+Copyright (c) 2026 Eliezer Bwana. Licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only): you may use, study, share and modify DockWhale, and anyone who distributes it or a modified version must do so under the same license with the source available. The libraries it uses are MIT-licensed and compatible.
 
 ## Code signing policy
 
