@@ -46,6 +46,10 @@ public partial class MainViewModel : ViewModelBase
             Pull.Name = name;
             if (Pull.PullCommand.CanExecute(null)) Pull.PullCommand.Execute(null);
         });
+        EngineRemoval = new EngineRemovalViewModel(
+            () => Task.Run(() => EngineUninstaller.CanRemoveAsync()),
+            (deleteData, progress, ct) => new EngineUninstaller().RemoveAsync(deleteData, progress, ct),
+            AfterEngineRemoved);
         Registries.Reload();
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
@@ -131,6 +135,25 @@ public partial class MainViewModel : ViewModelBase
     public ImageActionsViewModel ImageActions { get; }
     public RegistriesViewModel Registries { get; }
     public DockerHubViewModel Hub { get; }
+    public EngineRemovalViewModel EngineRemoval { get; }
+
+    /// <summary>The engine is gone: forget the connection and everything read from it.</summary>
+    private Task AfterEngineRemoved()
+    {
+        StopLiveUpdates();
+        IsConnected = false;
+        Engine = null;
+        _allContainers = [];
+        _allImages = [];
+        RebuildContainers();
+        RebuildImages();
+        Volumes.Clear();
+        Networks.Clear();
+        Logs.Clear();
+        CloseDetail();
+        StatusText = Strings.Status_NotConnected;
+        return Task.CompletedTask;
+    }
 
     /// <summary>Opens the Run form on the Containers page with the selected image filled in.</summary>
     [RelayCommand]
@@ -147,6 +170,9 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Volumes and networks load when their page opens: the volume-size report can be slow on large hosts.</summary>
     partial void OnSelectedTabChanged(int value)
     {
+        // The Remove Docker Engine button depends on what is installed right now.
+        if (value == Pages.Settings) EngineRemoval.RefreshAsync().SafeFireAndForget(continueOnCapturedContext: true);
+
         // Log and event streams only run while their page is open.
         if (value == Pages.Logs) Logs.Activate();
         else Logs.Deactivate();
@@ -545,6 +571,8 @@ public partial class MainViewModel : ViewModelBase
 
     private void OnSetupFinished(EngineChoice choice)
     {
+        EngineRemoval.RefreshAsync().SafeFireAndForget(continueOnCapturedContext: true);   // a new engine may now be ours to remove
+
         // The user wants to connect elsewhere, so reveal the address box.
         if (choice == EngineChoice.Skipped) ShowEndpoint = true;
 
