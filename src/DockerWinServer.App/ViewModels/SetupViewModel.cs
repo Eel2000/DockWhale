@@ -12,8 +12,6 @@ using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
-public enum SetupPhase { Hidden, Detecting, Choose, Installing, Done, Failed }
-
 /// <summary>
 /// First-run wizard. Detects an existing Docker engine and asks whether to use it; if none exists
 /// it offers to install one. Raises <see cref="Finished"/> with the user's choice.

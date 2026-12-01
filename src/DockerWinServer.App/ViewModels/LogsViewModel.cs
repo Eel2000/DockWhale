@@ -17,9 +17,6 @@ using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
-/// <summary>A project filter chip on the Logs screen.</summary>
-public sealed record ProjectChip(string Name, bool Active);
-
 /// <summary>
 /// The Logs &amp; Events screen: one merged, live log across every running container, plus the host event timeline
 /// and restart-loop detection. Streams only run while the page is open.

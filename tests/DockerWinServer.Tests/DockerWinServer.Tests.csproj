@@ -16,6 +16,13 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="DockerWinServer.Core.Models" />
+    <Using Include="DockerWinServer.Core.Dto" />
+    <Using Include="DockerWinServer.Core.Services" />
+    <Using Include="DockerWinServer.Core.Tools" />
+    <Using Include="DockerWinServer.App.Models" />
+    <Using Include="DockerWinServer.App.ViewModels" />
+    <Using Include="DockerWinServer.App.Tools" />
   </ItemGroup>
 
   <ItemGroup>

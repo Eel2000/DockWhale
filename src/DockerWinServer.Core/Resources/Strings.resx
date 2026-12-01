@@ -338,7 +338,7 @@
   <data name="Pull_Failed" xml:space="preserve"><value>Could not pull {0}. {1}</value><comment>{0} = image name, {1} = the reason in plain words</comment></data>
   <data name="Pull_Invalid" xml:space="preserve"><value>That is not a valid image name.</value></data>
   <data name="Pull_Err_NotFound" xml:space="preserve"><value>The registry has no image with that name or tag.</value></data>
-  <data name="Pull_Err_Denied" xml:space="preserve"><value>The registry refused access. Private images need a registry sign-in, which this app does not support yet.</value></data>
+  <data name="Pull_Err_Denied" xml:space="preserve"><value>The registry refused access. If the image is private, sign in to its registry under Settings first.</value></data>
   <data name="Pull_Err_Platform" xml:space="preserve"><value>This image has no version for this server's operating system.</value></data>
   <data name="Pull_Err_Offline" xml:space="preserve"><value>Could not reach the registry. Check this server's internet connection.</value></data>
   <data name="Pull_Err_Unknown" xml:space="preserve"><value>The engine did not say why.</value></data>
@@ -463,6 +463,103 @@
   <data name="EngineInstall_CheckingDownload" xml:space="preserve"><value>Checking the download against Docker's published checksum…</value></data>
   <data name="EngineInstall_ChecksumUnreadable" xml:space="preserve"><value>Docker publishes a checksum for this download, but it could not be read. Nothing was installed.</value></data>
   <data name="EngineInstall_ChecksumMismatch" xml:space="preserve"><value>The downloaded Docker Engine does not match the checksum Docker publishes, so nothing was installed. Try again later.</value></data>
+
+  <!-- Run a container -->
+  <data name="Run_Button" xml:space="preserve"><value>Run container</value></data>
+  <data name="Run_Title" xml:space="preserve"><value>Run a container</value></data>
+  <data name="Run_Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Run_ImagePlaceholder" xml:space="preserve"><value>For example mcr.microsoft.com/windows/servercore/iis:latest</value></data>
+  <data name="Run_Name" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="Run_Ports" xml:space="preserve"><value>Ports</value></data>
+  <data name="Run_PortsHint" xml:space="preserve"><value>One per line. 8080:80 makes port 80 of the container reachable as 8080 on this server. A single number lets Docker choose the port on this server.</value></data>
+  <data name="Run_Volumes" xml:space="preserve"><value>Folders and volumes</value></data>
+  <data name="Run_VolumesHint" xml:space="preserve"><value>One per line, as C:\data:C:\app\data. Add :ro at the end for read only. A name instead of a folder uses a Docker volume.</value></data>
+  <data name="Run_Env" xml:space="preserve"><value>Environment variables</value></data>
+  <data name="Run_EnvHint" xml:space="preserve"><value>One per line, as NAME=value.</value></data>
+  <data name="Run_Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Run_Isolation" xml:space="preserve"><value>Isolation</value></data>
+  <data name="Run_IsolationDefault" xml:space="preserve"><value>Default for this server</value></data>
+  <data name="Run_Network" xml:space="preserve"><value>Network (optional)</value></data>
+  <data name="Run_Start" xml:space="preserve"><value>Run</value></data>
+  <data name="Run_Working" xml:space="preserve"><value>Creating and starting the container…</value></data>
+  <data name="Run_Done" xml:space="preserve"><value>Started {0}.</value><comment>{0} = the new container's name or short id</comment></data>
+  <data name="Run_Failed" xml:space="preserve"><value>Could not start the container. {0}</value><comment>{0} = the reason in plain words</comment></data>
+  <data name="Run_Err_Image" xml:space="preserve"><value>Enter an image name such as nginx or mcr.microsoft.com/windows/servercore:ltsc2022.</value></data>
+  <data name="Run_Err_Name" xml:space="preserve"><value>The name can use letters, digits, dots, dashes and underscores, and must start with a letter or digit.</value></data>
+  <data name="Run_Err_Port" xml:space="preserve"><value>"{0}" is not a port. Use 8080:80, 80 or 53:53/udp.</value><comment>{0} = the line that was typed</comment></data>
+  <data name="Run_Err_PortTwice" xml:space="preserve"><value>The same port on this server is used more than once.</value></data>
+  <data name="Run_Err_Volume" xml:space="preserve"><value>"{0}" is not a folder or volume. Use C:\data:C:\app\data, or mydata:C:\app\data, and :ro for read only.</value><comment>{0} = the line that was typed</comment></data>
+  <data name="Run_Err_Env" xml:space="preserve"><value>"{0}" is not a variable. Use NAME=value.</value><comment>{0} = the line that was typed</comment></data>
+  <data name="Run_Err_NoImage" xml:space="preserve"><value>That image is not on this server and could not be found. Pull it first from the Images page.</value></data>
+  <data name="Run_Err_NameTaken" xml:space="preserve"><value>A container with that name already exists. Choose another name or remove the old one.</value></data>
+  <data name="Run_Err_PortBusy" xml:space="preserve"><value>A port you asked for is already in use on this server. Choose another port.</value></data>
+  <data name="Run_Err_Isolation" xml:space="preserve"><value>This isolation mode cannot run that image on this server. Try the other mode, or an image built for this server.</value></data>
+
+  <!-- Registries -->
+  <data name="Registry_DockerHub" xml:space="preserve"><value>Docker Hub</value></data>
+  <data name="Registry_Title" xml:space="preserve"><value>Registries</value></data>
+  <data name="Registry_Help" xml:space="preserve"><value>Sign in to pull and push private images. Passwords and access tokens are stored encrypted, readable only by your Windows account.</value></data>
+  <data name="Registry_ServerPlaceholder" xml:space="preserve"><value>Leave empty for Docker Hub</value></data>
+  <data name="Registry_User" xml:space="preserve"><value>Username</value></data>
+  <data name="Registry_Secret" xml:space="preserve"><value>Password or access token</value></data>
+  <data name="Registry_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Registry_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Registry_None" xml:space="preserve"><value>Not signed in to any registry.</value></data>
+  <data name="Registry_Checking" xml:space="preserve"><value>Checking the sign-in…</value></data>
+  <data name="Registry_SignedIn" xml:space="preserve"><value>Signed in to {0}.</value><comment>{0} = registry name</comment></data>
+  <data name="Registry_Failed" xml:space="preserve"><value>The registry did not accept the sign-in. {0}</value><comment>{0} = reason from the registry</comment></data>
+  <data name="Registry_Missing" xml:space="preserve"><value>Enter the username and the password or token.</value></data>
+  <data name="Registry_AsUser" xml:space="preserve"><value>{0} (as {1})</value><comment>{0} = registry, {1} = user name</comment></data>
+
+  <!-- Image actions -->
+  <data name="Images_Run" xml:space="preserve"><value>Run</value></data>
+  <data name="Images_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Images_Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Images_Push" xml:space="preserve"><value>Push</value></data>
+  <data name="Images_Prune" xml:space="preserve"><value>Remove unused</value></data>
+  <data name="Images_PruneAsk" xml:space="preserve"><value>Remove every image that no container uses? This frees disk space, but those images must be pulled or built again before you can use them.</value></data>
+  <data name="Images_PruneDone" xml:space="preserve"><value>Removed {0} images and freed {1}.</value><comment>{0} = number of images, {1} = size</comment></data>
+  <data name="Images_PruneNone" xml:space="preserve"><value>There are no unused images.</value></data>
+  <data name="Images_Build" xml:space="preserve"><value>Build image</value></data>
+  <data name="Images_BuildHelp" xml:space="preserve"><value>Choose a folder that contains a Dockerfile, and give the new image a name. Files listed in .dockerignore are left out.</value></data>
+  <data name="Images_BuildFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="Images_BuildPick" xml:space="preserve"><value>Choose the folder that contains the Dockerfile</value></data>
+  <data name="Images_BuildNoFolder" xml:space="preserve"><value>No folder chosen</value></data>
+  <data name="Images_BuildNoDockerfile" xml:space="preserve"><value>That folder has no file named Dockerfile.</value></data>
+  <data name="Images_BuildName" xml:space="preserve"><value>Name for the image, for example myapp:1.0</value></data>
+  <data name="Images_BuildStart" xml:space="preserve"><value>Build</value></data>
+  <data name="Images_BuildArgs" xml:space="preserve"><value>Build arguments (optional)</value></data>
+  <data name="Images_BuildArgsHint" xml:space="preserve"><value>One per line, as NAME=value. They fill the ARG lines of the Dockerfile.</value></data>
+  <data name="Images_BuildTarget" xml:space="preserve"><value>Stop at stage (optional)</value></data>
+  <data name="Images_BuildNoCache" xml:space="preserve"><value>Do not use the cache</value></data>
+  <data name="Images_Err_BuildArg" xml:space="preserve"><value>"{0}" is not a build argument. Use NAME=value.</value><comment>{0} = the line that was typed</comment></data>
+  <data name="Images_Err_BuildTarget" xml:space="preserve"><value>The stage name can use letters, digits, dots, dashes and underscores.</value></data>
+  <data name="Run_Pulling" xml:space="preserve"><value>The image is not on this server yet. Pulling {0}…</value><comment>{0} = image name</comment></data>
+  <data name="Run_PullingProgress" xml:space="preserve"><value>Pulling {0}: {1} of {2} layers done.</value><comment>{0} = image name, {1} = layers finished, {2} = layers found so far</comment></data>
+  <data name="Images_Building" xml:space="preserve"><value>Building {0}…</value><comment>{0} = image name</comment></data>
+  <data name="Images_Built" xml:space="preserve"><value>Built {0}.</value><comment>{0} = image name</comment></data>
+  <data name="Images_BuildFailed" xml:space="preserve"><value>Could not build {0}. {1}</value><comment>{0} = image name, {1} = reason</comment></data>
+  <data name="Images_TagTitle" xml:space="preserve"><value>Add a name to {0}</value><comment>{0} = image name</comment></data>
+  <data name="Images_TagPlaceholder" xml:space="preserve"><value>New name, for example myregistry.com/app:1.0</value></data>
+  <data name="Images_TagAdd" xml:space="preserve"><value>Add name</value></data>
+  <data name="Images_TagDone" xml:space="preserve"><value>Added the name {0}.</value><comment>{0} = new image name</comment></data>
+  <data name="Images_Pushing" xml:space="preserve"><value>Pushing {0}…</value><comment>{0} = image name</comment></data>
+  <data name="Images_Pushed" xml:space="preserve"><value>Pushed {0}.</value><comment>{0} = image name</comment></data>
+  <data name="Images_PushFailed" xml:space="preserve"><value>Could not push {0}. {1}</value><comment>{0} = image name, {1} = reason</comment></data>
+  <data name="Images_PushNeedsLogin" xml:space="preserve"><value>Pushing to {0} needs a sign-in. Sign in under Settings, then try again.</value><comment>{0} = registry name</comment></data>
+  <data name="Images_TagFailed" xml:space="preserve"><value>Could not add the name {0}. {1}</value><comment>{0} = new image name, {1} = reason</comment></data>
+  <data name="Images_Removed" xml:space="preserve"><value>Removed {0}.</value><comment>{0} = image name</comment></data>
+  <data name="Images_RemoveFailed" xml:space="preserve"><value>Could not remove {0}. {1}</value><comment>{0} = image name, {1} = reason</comment></data>
+  <data name="Images_InvalidName" xml:space="preserve"><value>That is not a valid image name.</value></data>
+  <data name="Images_Working" xml:space="preserve"><value>Working…</value></data>
+
+  <!-- Interactive terminal -->
+  <data name="Exec_Session" xml:space="preserve"><value>Interactive session</value></data>
+  <data name="Exec_SessionStart" xml:space="preserve"><value>Start session</value></data>
+  <data name="Exec_SessionEnd" xml:space="preserve"><value>End session</value></data>
+  <data name="Exec_SessionOpen" xml:space="preserve"><value>Session open. A folder change or variable you set stays for the next command.</value></data>
+  <data name="Exec_SessionEnded" xml:space="preserve"><value>The session ended.</value></data>
+  <data name="Exec_SessionNote" xml:space="preserve"><value>Full-screen programs such as vim or top do not work here.</value></data>
   <data name="EngineInstall_NotResponding" xml:space="preserve"><value>The Docker service started but the engine did not respond: {0}</value><comment>{0} = technical reason</comment></data>
   <data name="EngineInstall_Done" xml:space="preserve"><value>Docker Engine is installed and running. If your own account was just added to the '{0}' group, sign out and back in so non-administrator sessions can use it.</value><comment>{0} = Windows group name (not translated)</comment></data>
   <data name="EngineInstall_FeatureFailed" xml:space="preserve"><value>Could not enable the Containers feature: {0}</value><comment>{0} = technical reason</comment></data>

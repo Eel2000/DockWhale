@@ -22,6 +22,10 @@ public partial class ContainerDetailView : UserControl
         // from someone who scrolled up to read.
         vm.Logs.Lines.CollectionChanged += (_, _) => StickToBottom("LogScroller");
         vm.Exec.Transcript.CollectionChanged += (_, _) => StickToBottom("ExecScroller", always: true);
+        vm.Exec.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(vm.Exec.SessionText)) StickToBottom("SessionScroller");
+        };
     }
 
     private void StickToBottom(string name, bool always = false)
