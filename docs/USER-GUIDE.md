@@ -81,6 +81,7 @@ Theme (system, light, dark), engine details and the connection to another server
 ## Troubleshooting
 
 - **SmartScreen warning**: the exe is not code-signed yet. Choose More info → Run anyway.
+- **"Windows did not let DockWhale talk to the Docker engine"** (or "Access to the path is denied"): the engine only lets administrators, and the members of the group set in its `daemon.json`, connect. Use the **Restart as administrator** button in the red bar. The release app already starts as administrator, so this mostly happens with an older copy or a debug build. If it still happens as administrator, check the `"group"` line in `C:ProgramDatadockernfigdaemon.json` and that your account is in that group.
 - **Cannot connect**: make sure the Docker service is running (`Get-Service docker`) and that you are an
   administrator or in the `docker-users` group.
 - **A container will not start with "image build does not match"**: use an image for this server's build, or Hyper-V isolation.

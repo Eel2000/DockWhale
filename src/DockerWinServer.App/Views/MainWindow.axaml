@@ -131,7 +131,11 @@
 
                     <Border Grid.Row="1" Classes="alert bad" Margin="24,16,24,0"
                             IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                        <TextBlock Classes="msg" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Classes="msg" Text="{Binding ErrorMessage}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="btn" Content="{x:Static res:Strings.Error_RestartAsAdmin}"
+                                    Command="{Binding RestartAsAdminCommand}" IsVisible="{Binding NeedsAdmin}" />
+                        </Grid>
                     </Border>
 
                     <Panel Grid.Row="2">
