@@ -1177,6 +1177,43 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- Remove the Docker engine DockWhale installed (hidden for any other engine) -->
+                                <Border Classes="card" IsVisible="{Binding EngineRemoval.CanRemove}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{x:Static res:Strings.Remove_Title}" Classes="h" />
+                                        <TextBlock Text="{x:Static res:Strings.Remove_Help}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+                                        <Button Classes="btn danger" HorizontalAlignment="Left" Content="{x:Static res:Strings.Remove_Button}"
+                                                Command="{Binding EngineRemoval.AskCommand}" IsVisible="{Binding EngineRemoval.ShowButton}" />
+
+                                        <Border Classes="alert bad" IsVisible="{Binding EngineRemoval.IsConfirming}">
+                                            <StackPanel Spacing="10">
+                                                <TextBlock Classes="msg" Text="{x:Static res:Strings.Remove_Confirm}" TextWrapping="Wrap" />
+                                                <CheckBox IsChecked="{Binding EngineRemoval.DeleteData}" Content="{x:Static res:Strings.Remove_DeleteData}"
+                                                          IsEnabled="{Binding EngineRemoval.CanEdit}" />
+                                                <TextBlock Text="{x:Static res:Strings.Remove_DeleteDataHint}" Classes="muted small" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button Classes="btn danger" Content="{x:Static res:Strings.Remove_Start}" Command="{Binding EngineRemoval.ConfirmCommand}"
+                                                            IsEnabled="{Binding EngineRemoval.CanEdit}" />
+                                                    <Button Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding EngineRemoval.CancelCommand}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <StackPanel Spacing="6" IsVisible="{Binding EngineRemoval.IsRemoving}">
+                                            <ProgressBar IsIndeterminate="True" />
+                                            <TextBlock Text="{Binding EngineRemoval.ProgressText}" Classes="muted small" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- The result stays visible after the engine is gone, when the card above has hidden itself -->
+                                <Border Classes="alert bad" IsVisible="{Binding EngineRemoval.ResultShowsBad}">
+                                    <TextBlock Classes="msg" Text="{Binding EngineRemoval.ResultText}" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Classes="alert info" IsVisible="{Binding EngineRemoval.ResultShowsGood}">
+                                    <TextBlock Classes="msg" Text="{Binding EngineRemoval.ResultText}" TextWrapping="Wrap" />
+                                </Border>
+
                                 <!-- Appearance -->
                                 <Border Classes="card">
                                     <StackPanel Spacing="8">

@@ -68,6 +68,8 @@ A checklist of what the server needs to run containers, with a plain-words fix f
 
 **Registries**: sign in to Docker Hub (leave the address empty) or another registry such as `myregistry.azurecr.io` or `ghcr.io`, with a username and a password or access token. The registry itself checks the sign-in, and it is only saved if it is accepted. Passwords and tokens are encrypted for your Windows account and never shown again. Sign out removes them.
 
+**Docker Engine** (shown only when DockWhale installed the engine, in `C:Program FilesDocker`): **Remove Docker Engine** stops and unregisters the Docker service, deletes the engine files (and Docker Compose if it was installed there) and takes the folder out of PATH. It asks first, needs administrator rights, and never touches Docker Desktop or an engine installed by something else. Your images, containers and volumes stay in `C:ProgramDatadocker` unless you tick "Also delete all images, containers and volumes" (this cannot be undone). The Windows Containers feature and the `docker-users` group are left alone.
+
 Theme (system, light, dark), engine details and the connection to another server.
 
 ## Files DockWhale keeps

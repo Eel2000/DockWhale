@@ -342,6 +342,26 @@
   <data name="Pull_Err_Platform" xml:space="preserve"><value>This image has no version for this server's operating system.</value></data>
   <data name="Pull_Err_Offline" xml:space="preserve"><value>Could not reach the registry. Check this server's internet connection.</value></data>
   <data name="Pull_Err_Unknown" xml:space="preserve"><value>The engine did not say why.</value></data>
+
+  <!-- Remove the Docker engine -->
+  <data name="Remove_Title" xml:space="preserve"><value>Docker Engine</value></data>
+  <data name="Remove_Help" xml:space="preserve"><value>DockWhale installed the Docker Engine on this server. You can remove it here.</value></data>
+  <data name="Remove_Button" xml:space="preserve"><value>Remove Docker Engine…</value></data>
+  <data name="Remove_Confirm" xml:space="preserve"><value>Remove the Docker Engine from this server? Running containers will stop. This stops and unregisters the Docker service and deletes the engine files, including Docker Compose if DockWhale installed it. Windows features and the docker-users group stay.</value></data>
+  <data name="Remove_DeleteData" xml:space="preserve"><value>Also delete all images, containers and volumes</value></data>
+  <data name="Remove_DeleteDataHint" xml:space="preserve"><value>This cannot be undone. If you leave it unticked, your data stays in C:\ProgramData\docker and a new engine can use it again.</value></data>
+  <data name="Remove_Start" xml:space="preserve"><value>Remove</value></data>
+  <data name="Remove_Stopping" xml:space="preserve"><value>Stopping the Docker service…</value></data>
+  <data name="Remove_Unregistering" xml:space="preserve"><value>Unregistering the service…</value></data>
+  <data name="Remove_DeletingData" xml:space="preserve"><value>Deleting images, containers and volumes in {0}…</value><comment>{0} = folder</comment></data>
+  <data name="Remove_DeletingFiles" xml:space="preserve"><value>Deleting the engine files in {0}…</value><comment>{0} = folder</comment></data>
+  <data name="Remove_DoneAll" xml:space="preserve"><value>The Docker Engine and all its data were removed. You can install it again with Run setup again.</value></data>
+  <data name="Remove_DoneKeptData" xml:space="preserve"><value>The Docker Engine was removed. Your images, containers and volumes are still in {0}.</value><comment>{0} = folder</comment></data>
+  <data name="Remove_NeedAdmin" xml:space="preserve"><value>Removing the engine needs administrator rights. Start DockWhale as administrator and try again.</value></data>
+  <data name="Remove_NotOurs" xml:space="preserve"><value>This Docker engine was not installed by DockWhale, so DockWhale will not remove it. Use the tool that installed it.</value></data>
+  <data name="Remove_UnregisterFailed" xml:space="preserve"><value>The Docker service could not be unregistered. {0}</value><comment>{0} = what Windows said</comment></data>
+  <data name="Remove_DataFailed" xml:space="preserve"><value>The data folder could not be deleted. {0}</value><comment>{0} = what Windows said</comment></data>
+  <data name="Remove_Failed" xml:space="preserve"><value>The engine could not be removed. {0}</value><comment>{0} = reason</comment></data>
   <data name="Stacks_Empty" xml:space="preserve"><value>No stacks to show</value></data>
 
   <!-- Status bar -->
