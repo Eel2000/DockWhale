@@ -27,7 +27,7 @@ If a step fails, no release or tag is created, and the next push tries the same 
 ## Administrator rights
 
 The release exe asks Windows for administrator rights when it starts (`requireAdministrator` in `app.manifest`).
-Debug builds use `app.debug.manifest` (`asInvoker`) so `dotnet run` and the debugger work from a normal terminal.
+Debug builds use `app.debug.manifest` (`asInvoker`) so a debugger can attach to a normal process. Anything that starts without administrator rights (`dotnet run`, a debug build) elevates itself at start: `Program.Main` starts an elevated copy through the Windows prompt and closes (`ElevationPolicy`), unless a debugger is attached or this already is the elevated copy (the `--elevated` argument), so declining the prompt does not loop. The app is therefore elevated by default however it is started.
 
 ## Version and publisher in the files
 
