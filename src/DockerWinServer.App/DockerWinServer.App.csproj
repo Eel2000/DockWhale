@@ -5,14 +5,14 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- The exe is DockWale.exe. Namespaces keep the project name. -->
-    <AssemblyName>DockWale</AssemblyName>
+    <!-- The exe is DockWhale.exe. Namespaces keep the project name. -->
+    <AssemblyName>DockWhale</AssemblyName>
     <RootNamespace>DockerWinServer.App</RootNamespace>
 
     <!-- What Windows shows in the exe's Properties > Details tab. -->
     <Version>0.0.1</Version>
-    <Product>DockWale</Product>
-    <AssemblyTitle>DockWale</AssemblyTitle>
+    <Product>DockWhale</Product>
+    <AssemblyTitle>DockWhale</AssemblyTitle>
     <Description>A friendly Docker client for Windows Server</Description>
     <Company>Eliezer Bwana</Company>
     <Authors>Eliezer Bwana</Authors>

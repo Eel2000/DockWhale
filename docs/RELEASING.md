@@ -10,7 +10,7 @@ Releases are made by GitHub Actions ([`.github/workflows/release.yml`](../.githu
   number goes up by one (`0.0.2`, `0.0.3`, ...). Nothing in the repository needs editing.
   To jump to a new minor or major version (`0.1.0`, `1.0.0`), run the workflow by hand and type the version;
   later automatic releases continue from it (`0.1.1`, ...).
-- **Steps**: run the tests → publish `DockWale.exe` with that version → build the MSI with the same version →
+- **Steps**: run the tests → publish `DockWhale.exe` with that version → build the MSI with the same version →
   compute SHA-256 checksums → tag `v<version>` on the built commit → create the GitHub release with the files
   and generated notes.
 
@@ -20,23 +20,23 @@ If a step fails, no release or tag is created, and the next push tries the same 
 
 | File | Notes |
 | --- | --- |
-| `DockWale-<version>-win-x64.msi` | Installer. Per machine, `C:\Program Files\DockWale`, Start menu and desktop shortcuts, Add/Remove Programs entry with the DockWale icon, publisher Eliezer Bwana. A newer MSI upgrades an older one in place. |
-| `DockWale.exe` | Portable app: single file, self-contained (no .NET needed), about 26 MB. |
+| `DockWhale-<version>-win-x64.msi` | Installer. Per machine, `C:\Program Files\DockWhale`, Start menu and desktop shortcuts, Add/Remove Programs entry with the DockWhale icon, publisher Eliezer Bwana. A newer MSI upgrades an older one in place. |
+| `DockWhale-<version>-win-x64.exe` | Portable app: single file, self-contained (no .NET needed), about 26 MB. |
 | `SHA256SUMS.txt` | Checksums. |
 
 ## Version and publisher in the files
 
-`src/DockerWinServer.App/DockerWinServer.App.csproj` holds the product name (DockWale), publisher
+`src/DockerWinServer.App/DockerWinServer.App.csproj` holds the product name (DockWhale), publisher
 (`Company`, `Authors`: Eliezer Bwana), copyright and icon. `Version` there (0.0.1) is only the default for local
 builds; the workflow passes the real version with `-p:Version=...`. The same applies to `ProductVersion` in
-`installer/DockWale.Installer.wixproj`.
+`installer/DockWhale.Installer.wixproj`.
 
 ## Building locally
 
 ```powershell
 dotnet test
 dotnet publish src/DockerWinServer.App -c Release -p:DebugType=none -o publish
-dotnet build installer/DockWale.Installer.wixproj -c Release "-p:AppExe=$PWD\publish\DockWale.exe"
+dotnet build installer/DockWhale.Installer.wixproj -c Release "-p:AppExe=$PWD\publish\DockWhale.exe"
 ```
 
 The MSI lands in `installer/bin/Release/`. Installing it needs an elevated prompt (or double-click and accept UAC).

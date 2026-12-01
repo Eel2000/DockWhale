@@ -110,6 +110,6 @@
 
     <Application.Styles>
         <Fluent2Theme />
-        <StyleInclude Source="avares://DockWale/Styles/DockerDesktop.axaml" />
+        <StyleInclude Source="avares://DockWhale/Styles/DockerDesktop.axaml" />
     </Application.Styles>
 </Application>

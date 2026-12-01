@@ -1,22 +1,22 @@
 <p align="center">
-  <img src="src/DockerWinServer.App/Assets/logo.png" width="120" alt="DockWale logo" />
+  <img src="src/DockerWinServer.App/Assets/logo.png" width="120" alt="DockWhale logo" />
 </p>
 
-<h1 align="center">DockWale</h1>
+<h1 align="center">DockWhale</h1>
 
 <p align="center">
   A friendly desktop client for Docker on <b>Windows Server</b>.<br />
   Manage containers, images, volumes, networks, logs and Compose stacks without the command line.
 </p>
 
-<p align="center"><sub>Version 0.0.1 · by Eliezer Bwana</sub></p>
+<p align="center"><sub>by Eliezer Bwana · <a href="https://github.com/Eel2000/DockWhale/releases/latest">latest release</a></sub></p>
 
 ---
 
 ## Why
 
 Docker Desktop does not run on Windows Server. Admins who want a point-and-click view of their
-containers are left with the CLI. DockWale is a small, native app that talks to the Docker engine already
+containers are left with the CLI. DockWhale is a small, native app that talks to the Docker engine already
 on the server (or installs it for you) and gives you the Docker Desktop experience, with the Windows
 container details that matter on a server: process vs Hyper-V isolation, image build vs host build,
 credential specs and Windows paths.
@@ -49,33 +49,33 @@ credential specs and Windows paths.
 
 ## Download
 
-Get the latest version from the **[Releases page](https://github.com/Eel2000/DockerWinServer/releases/latest)**.
+Get the latest version from the **[Releases page](https://github.com/Eel2000/DockWhale/releases/latest)**.
 Every release has:
 
 | File | What it is |
 | --- | --- |
-| `DockWale-<version>-win-x64.msi` | **Installer** (recommended) |
-| `DockWale.exe` | Portable app, nothing to install |
+| `DockWhale-<version>-win-x64.msi` | **Installer** (recommended) |
+| `DockWhale-<version>-win-x64.exe` | Portable app, nothing to install |
 | `SHA256SUMS.txt` | Checksums to verify the downloads |
 
 ### Install with the installer
 
-1. Run `DockWale-<version>-win-x64.msi` and follow the wizard (administrator rights needed).
-2. It installs `C:\Program Files\DockWale\DockWale.exe`, adds Start menu and desktop shortcuts, and can
-   launch DockWale when it finishes.
+1. Run `DockWhale-<version>-win-x64.msi` and follow the wizard (administrator rights needed).
+2. It installs `C:\Program Files\DockWhale\DockWhale.exe`, adds Start menu and desktop shortcuts, and can
+   launch DockWhale when it finishes.
 3. To update, run the newer installer: it replaces the old version. To remove, use **Settings → Apps**
    (or Programs and Features).
 
-Silent install for scripts, from an elevated prompt: `msiexec /i DockWale-<version>-win-x64.msi /qn`
+Silent install for scripts, from an elevated prompt: `msiexec /i DockWhale-<version>-win-x64.msi /qn`
 
 ### Or run it portable
 
-Download `DockWale.exe` and run it. No .NET runtime is needed (the exe is self-contained, about 26 MB).
+Download `DockWhale-<version>-win-x64.exe` and run it. No .NET runtime is needed (the exe is self-contained, about 26 MB).
 The very first launch takes a few extra seconds while it unpacks itself.
 
 ### First run
 
-Choose whether to use the Docker engine already on the server or have DockWale install it.
+Choose whether to use the Docker engine already on the server or have DockWhale install it.
 
 The files are **not code-signed yet**, so Windows SmartScreen may warn on first launch
 ("More info" → "Run anyway").
@@ -83,7 +83,7 @@ The files are **not code-signed yet**, so Windows SmartScreen may warn on first 
 ### Requirements
 
 - Windows Server 2019, 2022 or 2025 (also works on Windows 10/11 with Docker Engine), x64.
-- A Docker engine, either already installed or installed by DockWale (needs administrator rights and may need a restart).
+- A Docker engine, either already installed or installed by DockWhale (needs administrator rights and may need a restart).
 - Internet access only for installing the engine or Compose, and for pulling images.
 
 ## Build from source
@@ -96,17 +96,17 @@ dotnet test
 dotnet run --project src/DockerWinServer.App
 ```
 
-Build `DockWale.exe` and the installer locally:
+Build `DockWhale.exe` and the installer locally:
 
 ```powershell
 dotnet publish src/DockerWinServer.App -c Release -p:DebugType=none -o publish
-dotnet build installer/DockWale.Installer.wixproj -c Release "-p:AppExe=$PWD\publish\DockWale.exe"
+dotnet build installer/DockWhale.Installer.wixproj -c Release "-p:AppExe=$PWD\publish\DockWhale.exe"
 ```
 
 ## Releases
 
 Releases are automatic. Every push to `main` (or `master`) runs the
-[Release workflow](.github/workflows/release.yml): it tests, builds `DockWale.exe` and the installer,
+[Release workflow](.github/workflows/release.yml): it tests, builds `DockWhale.exe` and the installer,
 and publishes a GitHub release with the next version (0.0.1, then 0.0.2, 0.0.3, ...).
 Changes that only touch documentation do not make a release.
 See [docs/RELEASING.md](docs/RELEASING.md).
@@ -130,7 +130,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/USER-GUIDE.md](do
 
 ## Status
 
-Early release (0.0.1). The screens are built and unit-tested, but the engine-facing features
+Early release (0.0.x). The screens are built and unit-tested, but the engine-facing features
 (create/delete/prune, log and event streaming, exec, files, stats, pull, engine and Compose installers) have not yet been
 exercised end to end against a live Docker engine. Expect rough edges and please report them.
 

@@ -1,8 +1,8 @@
-# DockWale user guide
+# DockWhale user guide
 
 ## First start
 
-DockWale looks for a Docker engine on this server.
+DockWhale looks for a Docker engine on this server.
 
 - **Engine found**: you are asked whether to use it.
 - **No engine**: choose **Install Docker Engine for me** (downloads the official static binaries from
@@ -30,7 +30,7 @@ address in Settings.
 | Inspect | Check image, isolation, credential spec, restart policy, network, mounts and environment. Click **Reveal** to see a secret value. **Copy** copies the raw JSON (secrets stay masked). |
 | Exec | Run a command in `cmd` or PowerShell. Each command runs separately, so `cd` does not carry over. |
 | Files | Browse folders, **Copy from this PC**, **Copy to this PC**, **New folder**, edit small text files and **Save**. Changes are lost when the container is recreated. |
-| Stats | Live CPU, memory and network for 5 minutes or 1 hour. History is kept only while DockWale is open. |
+| Stats | Live CPU, memory and network for 5 minutes or 1 hour. History is kept only while DockWhale is open. |
 
 Exec, Files and Stats need a running container.
 
@@ -38,7 +38,7 @@ Exec, Files and Stats need a running container.
 
 - The banner explains this host's Windows build and the process-isolation rule.
 - **Pull image**: type a name such as `mcr.microsoft.com/windows/servercore:ltsc2022` (no tag means `latest`).
-  For official Windows tags DockWale tells you before downloading whether the image will run on this server.
+  For official Windows tags DockWhale tells you before downloading whether the image will run on this server.
   Private registries that need a sign-in are not supported yet.
 
 ## Volumes and Networks
@@ -64,7 +64,7 @@ A checklist of what the server needs to run containers, with a plain-words fix f
 
 Theme (system, light, dark), engine details and the connection to another server.
 
-## Files DockWale keeps
+## Files DockWhale keeps
 
 `%LocalAppData%\DockerWinServer\settings.json` (theme, endpoint, first-run choices). Nothing else.
 

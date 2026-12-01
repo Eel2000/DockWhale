@@ -1,6 +1,6 @@
 # Architecture
 
-DockWale is two projects and a test project.
+DockWhale is two projects and a test project.
 
 ```
 DockerWinServer.App  (Avalonia UI, WinExe)
@@ -48,7 +48,7 @@ Engine-touching code is not unit-tested against a live engine; the logic around 
 
 ## Packaging and releases
 
-- `installer/`: WiX 5 project that wraps `DockWale.exe` in an MSI (see [RELEASING.md](RELEASING.md)).
+- `installer/`: WiX 5 project that wraps `DockWhale.exe` in an MSI (see [RELEASING.md](RELEASING.md)).
 - `.github/workflows/release.yml`: on every push to `main`, tests, builds the exe and MSI, bumps the version
   and publishes a GitHub release.
 
