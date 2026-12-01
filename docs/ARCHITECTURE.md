@@ -14,7 +14,7 @@ DockerWinServer.Tests references both.
 ## Code layout
 
 One type per file, in role folders; the namespace matches the folder. The project files add the folder
-namespaces as global usings. See the rules in [CLAUDE.md](../CLAUDE.md).
+namespaces as global usings.
 
 ### Core (`src/DockerWinServer.Core`, no UI)
 
