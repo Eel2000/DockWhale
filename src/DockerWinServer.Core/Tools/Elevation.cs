@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.Versioning;
 using System.Security.Principal;
 
@@ -14,14 +15,16 @@ public static class Elevation
         return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    /// <summary>Relaunches this app through UAC. Returns false if the user declined the prompt.</summary>
+    /// <summary>Starts this app again through the Windows prompt. Returns false if the user declined it.</summary>
     public static bool RestartElevated(params string[] args)
     {
-        var psi = new ProcessStartInfo(Environment.ProcessPath!)
+        var processPath = Environment.ProcessPath!;
+        var psi = new ProcessStartInfo(processPath)
         {
             UseShellExecute = true,
             Verb = "runas",
-            Arguments = string.Join(' ', args),
+            WorkingDirectory = Environment.CurrentDirectory,
+            Arguments = ElevationPolicy.RelaunchArguments(processPath, Assembly.GetEntryAssembly()?.Location, args),
         };
         try
         {
