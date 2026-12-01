@@ -2,7 +2,9 @@
 
 ## First start
 
-DockWhale looks for a Docker engine on this server.
+DockWhale asks Windows for administrator rights when it starts (the UAC prompt), because managing the Docker service and installing or removing the engine need them. Say Yes; the app does nothing else with them. Everything it runs behind the scenes (PowerShell, Docker, Compose) runs hidden, so no command windows pop up.
+
+Then it looks for a Docker engine on this server.
 
 - **Engine found**: you are asked whether to use it.
 - **No engine**: choose **Install Docker Engine for me** (downloads the official static binaries from

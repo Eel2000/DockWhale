@@ -22,7 +22,7 @@ namespaces as global usings. See the rules in [CLAUDE.md](../CLAUDE.md).
 | --- | --- |
 | `Models/` | Domain items and enums: `ContainerItem`, `ImageItem`, `VolumeItem`, `NetworkItem`, `HostEvent`, `LogLine`, `Compat`, `ImageRuns`, `RestartMode`, … |
 | `Dto/` | Plain data passed between layers: `RunSpec`, `ExecResult`, `ContainerInfo`, `ImageReference`, `RegistryLogin`, `SetupProgress`, … |
-| `Services/` | Classes that do work or keep state. `DockerService` is the only class that talks to the engine (connect, list, inspect, run, pull, push, build, tag, prune, exec, terminal, files, stats, logs, events). Also the installers and detectors (`EngineInstaller`, `ComposeInstaller`, …), `RegistryStore` (sign-ins encrypted with Windows DPAPI), `TerminalSession`, `ProcessRunner`, `AppSettings`. |
+| `Services/` | Classes that do work or keep state. `DockerService` is the only class that talks to the engine (connect, list, inspect, run, pull, push, build, tag, prune, exec, terminal, files, stats, logs, events). Also the installers and detectors (`EngineInstaller`, `ComposeInstaller`, …), `RegistryStore` (sign-ins encrypted with Windows DPAPI), `TerminalSession`, `ProcessRunner` (runs every command hidden, through `SilentProcess`), `AppSettings`. |
 | `Tools/` | Stateless helpers: the Windows build rules (`WindowsBuild`), parsers (`LogParser`, `DirListing`, `RunSpecParser`, `ImageReference` readers), math (`StatsMath`), `DockerIgnore` and `BuildContext` for builds, `AnsiText`, `UserText` and `StringExtensions`. |
 | `Resources/` | `Strings.resx`: **all user-visible text**, with the generated `Strings` class. |
 

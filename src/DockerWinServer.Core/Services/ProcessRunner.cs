@@ -1,12 +1,13 @@
+using System.Diagnostics;
 using System.Reactive.Linq;
 using System.Text;
-using ProcessX;
 
 namespace DockerWinServer.Core.Services;
 
 /// <summary>
-/// Thin adapter over Cysharp's ProcessX. Arguments are always passed as a list and quoted by the library,
-/// so file paths with spaces are safe. Commands are run quiet (ProcessX would otherwise echo to the console).
+/// Runs the commands DockWhale needs (docker compose, PowerShell, dockerd...). Every command is silent: no console window
+/// is shown (see <see cref="SilentProcess"/>), arguments are passed as a list so paths with spaces are safe, and output is
+/// read without ever blocking the caller.
 /// </summary>
 internal static class ProcessRunner
 {
@@ -18,25 +19,36 @@ internal static class ProcessRunner
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         if (timeout is { } t) cts.CancelAfter(t);
 
-        var command = Build(fileName, arguments, workingDirectory, environment)
-            .NoThrow()
-            .WithCancellation(cts.Token);
+        using var process = new Process { StartInfo = SilentProcess.CreateStartInfo(fileName, arguments, workingDirectory, environment) };
+        process.Start();
+        process.StandardInput.Close();
 
-        var result = await command;
-        return (result.ExitCode, result.StdOut, result.StdErr);
+        // Both streams are read at the same time, or a full pipe would stop the command.
+        var stdout = process.StandardOutput.ReadToEndAsync(cts.Token);
+        var stderr = process.StandardError.ReadToEndAsync(cts.Token);
+        try
+        {
+            await process.WaitForExitAsync(cts.Token);
+            return (process.ExitCode, await stdout, await stderr);
+        }
+        catch (OperationCanceledException)
+        {
+            Kill(process);
+            throw;
+        }
     }
 
-    /// <summary>Runs a PowerShell script via -EncodedCommand so no quoting or escaping is needed.</summary>
+    /// <summary>Runs a PowerShell script via -EncodedCommand so no quoting or escaping is needed. No window is shown.</summary>
     public static Task<(int ExitCode, string Output, string Error)> PowerShellAsync(string script, CancellationToken ct)
     {
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         return RunAsync("powershell.exe",
-            ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded], ct);
+            ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded], ct);
     }
 
     /// <summary>
-    /// Cold observable of output lines. Completes on exit code 0, errors on non-zero, and the process is
-    /// stopped if the subscription is disposed early.
+    /// Cold observable of output lines (stdout and stderr merged, because tools like 'docker compose' report progress on
+    /// stderr). Completes on exit code 0, errors on non-zero, and the process tree is stopped if the subscription is disposed early.
     /// </summary>
     public static IObservable<string> Stream(
         string fileName, IEnumerable<string> arguments, string? workingDirectory = null,
@@ -46,57 +58,62 @@ internal static class ProcessRunner
         return Observable.Create<string>(async (observer, ct) =>
         {
             var tail = new Queue<string>();
-            try
+            var gate = new object();
+            using var process = new Process { StartInfo = SilentProcess.CreateStartInfo(fileName, args, workingDirectory, environment) };
+
+            void OnLine(object? _, DataReceivedEventArgs e)
             {
-                // ProcessX's line stream carries stdout only, and tools like 'docker compose' report progress on
-                // stderr. Running through the shell with 2>&1 merges both into the stream.
-                var command = BuildMerged(fileName, args, workingDirectory, environment).WithCancellation(ct);
-                await foreach (var line in command)
+                if (e.Data is null) return;
+                lock (gate)   // two streams write at once; the observer must see one line at a time
                 {
-                    observer.OnNext(line);
-                    tail.Enqueue(line);
+                    observer.OnNext(e.Data);
+                    tail.Enqueue(e.Data);
                     if (tail.Count > 3) tail.Dequeue();
                 }
-                observer.OnCompleted();
+            }
+
+            try
+            {
+                process.OutputDataReceived += OnLine;
+                process.ErrorDataReceived += OnLine;
+                process.Start();
+                process.StandardInput.Close();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+
+                await process.WaitForExitAsync(ct);
+                process.WaitForExit();   // lets the last lines of both streams arrive before completing
+
+                if (process.ExitCode == 0)
+                {
+                    observer.OnCompleted();
+                }
+                else
+                {
+                    string detail;
+                    lock (gate) detail = string.Join(" ", tail);
+                    observer.OnError(new ProcessFailedException(process.ExitCode, detail));
+                }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                // Unsubscribed; nothing to report.
-            }
-            catch (ProcessErrorException ex)
-            {
-                // stderr is merged into the stream, so the useful detail is the last lines we already emitted.
-                observer.OnError(new ProcessFailedException(ex.ExitCode, string.Join(" ", tail)));
+                Kill(process);   // unsubscribed; nothing to report
             }
             catch (Exception ex)
             {
+                Kill(process);
                 observer.OnError(ex);
             }
         });
     }
 
-    private static Command BuildMerged(
-        string fileName, IEnumerable<string> arguments, string? workingDirectory,
-        IReadOnlyDictionary<string, string>? environment)
+    private static void Kill(Process process)
     {
-        var args = (IEnumerable<string>)arguments.ToList();
-        return Configure(Zx.sh($"{fileName} {args} 2>&1").Quiet(true), workingDirectory, environment);
-    }
-
-    private static Command Build(
-        string fileName, IEnumerable<string> arguments, string? workingDirectory,
-        IReadOnlyDictionary<string, string>? environment)
-    {
-        // The explicit IEnumerable<string> cast makes the handler expand this into separate, individually quoted arguments.
-        var args = (IEnumerable<string>)arguments.ToList();
-        return Configure(Zx.run($"{fileName} {args}").Quiet(true), workingDirectory, environment);
-    }
-
-    private static Command Configure(Command command, string? workingDirectory, IReadOnlyDictionary<string, string>? environment)
-    {
-        if (!string.IsNullOrEmpty(workingDirectory)) command = command.Cwd(workingDirectory);
-        if (environment is not null)
-            foreach (var (key, value) in environment) command = command.SetEnv(key, value);
-        return command;
+        try
+        {
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+        }
+        catch (InvalidOperationException) { /* already gone */ }
+        catch (System.ComponentModel.Win32Exception) { /* cannot be stopped from here */ }
     }
 }

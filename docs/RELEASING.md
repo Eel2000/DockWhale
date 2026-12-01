@@ -24,6 +24,11 @@ If a step fails, no release or tag is created, and the next push tries the same 
 | `DockWhale-<version>-win-x64.exe` | Portable app: single file, self-contained (no .NET needed), about 26 MB. |
 | `SHA256SUMS.txt` | Checksums. |
 
+## Administrator rights
+
+The release exe asks Windows for administrator rights when it starts (`requireAdministrator` in `app.manifest`).
+Debug builds use `app.debug.manifest` (`asInvoker`) so `dotnet run` and the debugger work from a normal terminal.
+
 ## Version and publisher in the files
 
 `src/DockerWinServer.App/DockerWinServer.App.csproj` holds the product name (DockWhale), publisher
