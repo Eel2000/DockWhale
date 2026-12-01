@@ -77,7 +77,7 @@ The very first launch takes a few extra seconds while it unpacks itself.
 
 Choose whether to use the Docker engine already on the server or have DockWhale install it.
 
-The files are **not code-signed yet**, so Windows SmartScreen may warn on first launch
+The files are **not code-signed yet** (the release pipeline is ready to sign them, see [docs/SIGNING.md](docs/SIGNING.md)), so Windows SmartScreen may warn on first launch
 ("More info" → "Run anyway").
 
 ### Requirements

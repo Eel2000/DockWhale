@@ -11,7 +11,7 @@ Releases are made by GitHub Actions ([`.github/workflows/release.yml`](../.githu
   To jump to a new minor or major version (`0.1.0`, `1.0.0`), run the workflow by hand and type the version;
   later automatic releases continue from it (`0.1.1`, ...).
 - **Steps**: run the tests → publish `DockWhale.exe` with that version → build the MSI with the same version →
-  compute SHA-256 checksums → tag `v<version>` on the built commit → create the GitHub release with the files
+  sign both when a signing account is connected → compute SHA-256 checksums → tag `v<version>` on the built commit → create the GitHub release with the files
   and generated notes.
 
 If a step fails, no release or tag is created, and the next push tries the same version again.
@@ -65,5 +65,5 @@ version to replace.
 
 ## Not done yet
 
-- Code signing (the exe and MSI trigger SmartScreen).
+- A connected signing account: the pipeline signs automatically once the secrets exist, see [SIGNING.md](SIGNING.md). Until then the exe and MSI trigger SmartScreen.
 - Testing against a live Docker engine on a real Windows Server.
