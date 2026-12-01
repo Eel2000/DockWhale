@@ -15,7 +15,7 @@ and fails the release if they are not. Without the secrets, releases are built u
 | Requirement | Status |
 | --- | --- |
 | Public repository | Done. |
-| OSI-approved open-source license | Done: MIT, in `LICENSE`. **Check that you are happy with MIT before merging**, or replace it with another approved license. |
+| OSI-approved open-source license | Done: MIT, in `LICENSE` (confirmed by the owner). |
 | Code signing policy shown on the project page | Done: "Code signing policy" section in the README (roles and privacy). Update it with SignPath's required sentence once you are accepted. |
 | Builds on GitHub-hosted runners from the repository | Done: the Release workflow. |
 | A released, working, maintained project | Releases exist (0.0.x). SignPath may ask for more history. |
