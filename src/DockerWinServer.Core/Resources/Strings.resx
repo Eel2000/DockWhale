@@ -460,6 +460,9 @@
   <data name="EngineInstall_RegisterFailed" xml:space="preserve"><value>dockerd --register-service failed: {0}</value><comment>{0} = technical reason</comment></data>
   <data name="EngineInstall_Starting" xml:space="preserve"><value>Starting the Docker service…</value></data>
   <data name="EngineInstall_Verifying" xml:space="preserve"><value>Verifying the engine responds…</value></data>
+  <data name="EngineInstall_CheckingDownload" xml:space="preserve"><value>Checking the download against Docker's published checksum…</value></data>
+  <data name="EngineInstall_ChecksumUnreadable" xml:space="preserve"><value>Docker publishes a checksum for this download, but it could not be read. Nothing was installed.</value></data>
+  <data name="EngineInstall_ChecksumMismatch" xml:space="preserve"><value>The downloaded Docker Engine does not match the checksum Docker publishes, so nothing was installed. Try again later.</value></data>
   <data name="EngineInstall_NotResponding" xml:space="preserve"><value>The Docker service started but the engine did not respond: {0}</value><comment>{0} = technical reason</comment></data>
   <data name="EngineInstall_Done" xml:space="preserve"><value>Docker Engine is installed and running. If your own account was just added to the '{0}' group, sign out and back in so non-administrator sessions can use it.</value><comment>{0} = Windows group name (not translated)</comment></data>
   <data name="EngineInstall_FeatureFailed" xml:space="preserve"><value>Could not enable the Containers feature: {0}</value><comment>{0} = technical reason</comment></data>

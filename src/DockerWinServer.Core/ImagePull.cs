@@ -48,7 +48,21 @@ public sealed record ImageReference(string Repository, string Tag)
 
         // Docker requires lower-case repository names; typing "Nginx" should work rather than fail at the registry.
         repository = repository.ToLowerInvariant();
-        return Regex.IsMatch(repository, @"^[a-z0-9]+(?:[._\-/:][a-z0-9]+)*$") ? new ImageReference(repository, tag) : null;
+        return IsRepository(repository) ? new ImageReference(repository, tag) : null;
+    }
+
+    // Docker's reference grammar: path components separated by "/", each alphanumerics joined by ".", "_", "__" or
+    // runs of "-"; optionally preceded by a registry host (with a dot or port, or "localhost").
+    private static bool IsRepository(string repository)
+    {
+        var parts = repository.Split('/');
+        var start = 0;
+        if (parts.Length > 1 && (parts[0].Contains('.') || parts[0].Contains(':') || parts[0] == "localhost"))
+        {
+            if (!Regex.IsMatch(parts[0], @"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?$")) return false;
+            start = 1;
+        }
+        return parts.Skip(start).All(p => Regex.IsMatch(p, @"^[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*$"));
     }
 }
 

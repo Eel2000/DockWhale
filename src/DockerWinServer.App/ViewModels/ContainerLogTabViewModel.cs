@@ -22,6 +22,7 @@ public sealed partial class ContainerLogTabViewModel : ViewModelBase, IDisposabl
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private readonly List<LogLine> _buffer = [];
     private IDisposable? _subscription;
+    private bool _ended;   // the engine closed the stream (the container stopped)
     private Func<LogLine, bool> _predicate = _ => true;
 
     public ContainerLogTabViewModel(DockerService docker, Func<ContainerItem> container)
@@ -141,8 +142,14 @@ public sealed partial class ContainerLogTabViewModel : ViewModelBase, IDisposabl
 
     public void Activate()
     {
-        if (_subscription is not null) return;
         var c = _container();
+
+        // Still following: nothing to do. The stream ended (the container stopped): keep the lines shown until
+        // the container runs again, then follow it afresh.
+        if (_subscription is not null && !_ended) return;
+        if (_ended && !c.IsRunning) return;
+        _subscription?.Dispose();
+        _ended = false;
 
         // The stream starts with the last lines again, so start from an empty buffer rather than duplicating them.
         _buffer.Clear();
@@ -150,18 +157,20 @@ public sealed partial class ContainerLogTabViewModel : ViewModelBase, IDisposabl
         NewLines = 0;
         HasNoLines = true;
         Rebuild();
+        BufferChanged?.Invoke();
 
         var batches = _docker.Logs(c.Id, c.Name, tail: 300)
             .Catch(Observable.Empty<LogLine>())
             .Buffer(TimeSpan.FromMilliseconds(250))
             .Where(b => b.Count > 0);
-        _subscription = (_ui is null ? batches : batches.ObserveOn(_ui)).Subscribe(AddLines);
+        _subscription = (_ui is null ? batches : batches.ObserveOn(_ui)).Subscribe(AddLines, () => _ended = true);
     }
 
     public void Deactivate()
     {
         _subscription?.Dispose();
         _subscription = null;
+        _ended = false;
     }
 
     public void Dispose() => Deactivate();

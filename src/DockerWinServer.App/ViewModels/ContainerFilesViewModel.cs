@@ -42,8 +42,9 @@ public sealed partial class ContainerFilesViewModel(DockerService docker, Func<C
     /// <summary>Opens the starting folder the first time the tab is shown.</summary>
     public void Activate()
     {
+        // _loaded is only set once a listing arrives (ShowListing), so a skipped or failed first load is retried
+        // the next time the tab is shown or the container list refreshes.
         if (_loaded || !container().IsRunning) return;
-        _loaded = true;
         var start = workingDir() is { Length: > 0 } wd ? wd : @"C:\";
         Navigate(start).SafeFireAndForget();
     }
@@ -188,7 +189,16 @@ public sealed partial class ContainerFilesViewModel(DockerService docker, Func<C
         if (SelectedEntry is not { IsDirectory: false } entry) return;
         var local = await FilePickers.SaveAsync(Strings.Files_PickDownload, entry.Name);
         if (local is null) return;
-        await using var stream = File.Create(local);
-        await docker.DownloadFileAsync(container().Id, ContainerPath.Combine(Path, entry.Name), stream);
+        try
+        {
+            await using var stream = File.Create(local);
+            await docker.DownloadFileAsync(container().Id, ContainerPath.Combine(Path, entry.Name), stream);
+        }
+        catch
+        {
+            // Don't leave an empty or half-written file that looks like a successful copy.
+            try { File.Delete(local); } catch { /* best effort */ }
+            throw;
+        }
     });
 }

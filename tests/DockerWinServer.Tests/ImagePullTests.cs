@@ -12,6 +12,9 @@ public sealed class ImagePullTests
     [InlineData("mcr.microsoft.com/windows/servercore:ltsc2022", "mcr.microsoft.com/windows/servercore", "ltsc2022")]
     [InlineData("registry.local:5000/team/app", "registry.local:5000/team/app", "latest")]
     [InlineData("registry.local:5000/team/app:2.1", "registry.local:5000/team/app", "2.1")]
+    [InlineData("myorg/my--service:1.0", "myorg/my--service", "1.0")]
+    [InlineData("team/foo__bar", "team/foo__bar", "latest")]
+    [InlineData("localhost:5000/app", "localhost:5000/app", "latest")]
     public void Image_names_split_into_repository_and_tag(string text, string repository, string tag)
     {
         var r = ImageReference.Parse(text);
@@ -38,6 +41,8 @@ public sealed class ImagePullTests
     [InlineData("nginx:")]
     [InlineData("nginx@sha256:short")]
     [InlineData("bad_(name)")]
+    [InlineData("team/foo___bar")]
+    [InlineData("team//app")]
     public void Text_that_cannot_be_an_image_name_is_rejected(string text) => Assert.Null(ImageReference.Parse(text));
 
     [Theory]

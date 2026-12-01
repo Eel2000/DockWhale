@@ -18,6 +18,7 @@ public sealed partial class ContainerStatsViewModel(DockerService docker, Func<C
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private readonly List<StatsSample> _samples = [];
     private IDisposable? _subscription;
+    private bool _ended;   // the engine closed the stream (the container stopped)
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRange5), nameof(IsRange60))]
@@ -114,15 +115,19 @@ public sealed partial class ContainerStatsViewModel(DockerService docker, Func<C
 
     public void Activate()
     {
-        if (_subscription is not null || !container().IsRunning) return;
+        // A stream the engine ended (the container stopped) is replaced once the container runs again.
+        if ((_subscription is not null && !_ended) || !container().IsRunning) return;
+        _subscription?.Dispose();
+        _ended = false;
         var stream = docker.Stats(container().Id).Catch(Observable.Empty<StatsSample>());
-        _subscription = (_ui is null ? stream : stream.ObserveOn(_ui)).Subscribe(AddSample);
+        _subscription = (_ui is null ? stream : stream.ObserveOn(_ui)).Subscribe(AddSample, () => _ended = true);
     }
 
     public void Deactivate()
     {
         _subscription?.Dispose();
         _subscription = null;
+        _ended = false;
     }
 
     public void Dispose() => Deactivate();

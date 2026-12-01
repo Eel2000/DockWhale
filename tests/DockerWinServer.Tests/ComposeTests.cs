@@ -126,4 +126,22 @@ public sealed class ComposeTests
     [Fact]
     public void PickLatestZip_returns_null_when_nothing_matches()
         => Assert.Null(EngineInstaller.PickLatestZip("<html>no archives here</html>"));
+
+    // Shape of the real download.docker.com listing: plain, revision, engine/cli split and checksum files.
+    private const string Listing = """
+        <a href="docker-29.4.2-2.zip">x</a> <a href="docker-29.9.3.zip">x</a>
+        <a href="docker-29.10.1.zip">x</a> <a href="docker-29.10.1.zip.sha256">x</a>
+        <a href="docker-engine_29.10.1.zip">x</a> <a href="docker-engine_29.10.1.zip.sha256">x</a>
+        """;
+
+    [Fact]
+    public void The_latest_plain_zip_is_picked_from_the_real_listing_shape()
+        => Assert.Equal("docker-29.10.1.zip", EngineInstaller.PickLatestZip(Listing));
+
+    [Fact]
+    public void A_checksum_is_required_only_when_the_listing_offers_one()
+    {
+        Assert.True(EngineInstaller.HasChecksum(Listing, "docker-29.10.1.zip"));
+        Assert.False(EngineInstaller.HasChecksum(Listing, "docker-29.9.3.zip"));
+    }
 }

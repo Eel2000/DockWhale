@@ -75,7 +75,7 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         Stats = new ContainerStatsViewModel(docker, () => Container, () => Info);
 
         // The "why did this exit?" answer quotes the last error in the log, so it follows the log buffer too.
-        Logs.BufferChanged += Recompute;
+        Logs.BufferChanged += RecomputeWhy;
     }
 
     public ContainerLogTabViewModel Logs { get; }
@@ -212,7 +212,13 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         Timeline.Clear();
         foreach (var e in _events.OrderByDescending(e => e.Time).Take(6)) Timeline.Add(e);
 
-        if (ContainerRuns.Explain(_events, Logs.Buffer, now) is { } why)
+        RecomputeWhy();
+    }
+
+    /// <summary>Only the exit explanation depends on the log, so a log batch recomputes just this part.</summary>
+    private void RecomputeWhy()
+    {
+        if (ContainerRuns.Explain(_events, Logs.Buffer, DateTime.UtcNow) is { } why)
         {
             HasWhy = true;
             WhyText = why.Summary;
@@ -268,8 +274,11 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         foreach (var m in info.Mounts) Mounts.Add(m);
         HasNoMounts = Mounts.Count == 0;
 
+        // A refresh keeps the values the user chose to reveal.
+        var revealed = EnvRows.Where(r => r.IsRevealed).Select(r => r.Name).ToHashSet(StringComparer.Ordinal);
         EnvRows.Clear();
-        foreach (var e in info.Env.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)) EnvRows.Add(new EnvRow(e));
+        foreach (var e in info.Env.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+            EnvRows.Add(new EnvRow(e) { IsRevealed = revealed.Contains(e.Name) });
         HasNoEnv = EnvRows.Count == 0;
 
         HealthText = info.HasHealthCheck ? Strings.Health_Status.Fmt(info.Health) : Strings.Health_NoCheck;
@@ -333,7 +342,9 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         Files.Refresh();
         Stats.Refresh();
         if (_active) ActivateTab();
-        var key = fresh.State + "|" + fresh.Status;
+        // Status text ("Up 3 minutes") changes as time passes; only the state and the health marker matter here.
+        var health = Regex.Match(fresh.Status, @"\((?:health: )?\w+\)$").Value;
+        var key = fresh.State + "|" + health;
         if (key == _lastStateKey) return;
         _lastStateKey = key;
         if (_active) _ = LoadInspectAsync();

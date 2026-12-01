@@ -56,6 +56,10 @@ public sealed partial class EngineInstaller
         return best;
     }
 
+    /// <summary>Whether the static-binaries listing offers a checksum file for <paramref name="zipName"/>.</summary>
+    public static bool HasChecksum(string indexHtml, string zipName) =>
+        indexHtml.Contains($"\"{zipName}.sha256\"", StringComparison.Ordinal);
+
     public async Task<InstallResult> InstallAsync(IProgress<SetupProgress> progress, CancellationToken ct = default)
     {
         string? tempZip = null, tempDir = null;
@@ -78,15 +82,34 @@ public sealed partial class EngineInstaller
             tempZip = Path.Combine(Path.GetTempPath(), $"dws-{Guid.NewGuid():N}.zip");
             await DownloadAsync(IndexUrl + zipName, tempZip, zipName, progress, ct);
 
+            // Docker publishes a .sha256 next to recent zips. When the listing has one, the download must match it.
+            if (HasChecksum(index, zipName))
+            {
+                progress.Report(new(Strings.EngineInstall_CheckingDownload));
+                var expected = ComposeInstaller.ParseChecksum(await Http.GetStringAsync(IndexUrl + zipName + ".sha256", ct))
+                               ?? throw new InvalidOperationException(Strings.EngineInstall_ChecksumUnreadable);
+                string actual;
+                await using (var stream = File.OpenRead(tempZip))
+                    actual = Convert.ToHexStringLower(await System.Security.Cryptography.SHA256.HashDataAsync(stream, ct));
+                if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(Strings.EngineInstall_ChecksumMismatch);
+            }
+
             // 3. Extract + copy
             progress.Report(new(Strings.EngineInstall_CopyingFiles.Fmt(InstallDir)));
             tempDir = Path.Combine(Path.GetTempPath(), $"dws-{Guid.NewGuid():N}");
-            ZipFile.ExtractToDirectory(tempZip, tempDir);
-            var source = Path.Combine(tempDir, "docker");
-            if (!Directory.Exists(source)) source = tempDir;
-            Directory.CreateDirectory(InstallDir);
-            foreach (var file in Directory.GetFiles(source))
-                File.Copy(file, Path.Combine(InstallDir, Path.GetFileName(file)), overwrite: true);
+            var extractTo = tempDir;
+            var zip = tempZip;
+            // File work runs off the caller's (UI) thread so the window keeps responding.
+            await Task.Run(() =>
+            {
+                ZipFile.ExtractToDirectory(zip, extractTo);
+                var source = Path.Combine(extractTo, "docker");
+                if (!Directory.Exists(source)) source = extractTo;
+                Directory.CreateDirectory(InstallDir);
+                foreach (var file in Directory.GetFiles(source))
+                    File.Copy(file, Path.Combine(InstallDir, Path.GetFileName(file)), overwrite: true);
+            }, ct);
             AddToMachinePath(InstallDir);
 
             // 4. Access control + daemon config
@@ -100,11 +123,13 @@ public sealed partial class EngineInstaller
             if (code != 0) throw new InvalidOperationException(Strings.EngineInstall_RegisterFailed.Fmt(err.Trim()));
 
             progress.Report(new(Strings.EngineInstall_Starting));
-            using (var sc = new ServiceController(EngineDetector.ServiceName))
+            // WaitForStatus blocks for up to 90 s; keep it off the caller's (UI) thread.
+            await Task.Run(() =>
             {
+                using var sc = new ServiceController(EngineDetector.ServiceName);
                 sc.Start();
                 sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(90));
-            }
+            }, ct);
 
             // 6. Verify
             progress.Report(new(Strings.EngineInstall_Verifying));
