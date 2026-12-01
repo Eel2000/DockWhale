@@ -101,7 +101,7 @@ public sealed partial class ContainerExecViewModel(DockerService docker, Func<Co
             HasSessionEnded = false;
             IsSessionOpen = true;
             var output = session.Output;
-            _sessionOutput = (_ui is null ? output : output.ObserveOn(_ui)).Subscribe(AppendSession, _ => EndSession(), EndSession);
+            _sessionOutput = output.ObserveOnUi(_ui).Subscribe(AppendSession, _ => EndSession(), EndSession);
         }
         catch (Exception ex)
         {

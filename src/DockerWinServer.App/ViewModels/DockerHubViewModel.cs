@@ -44,7 +44,7 @@ public sealed partial class DockerHubViewModel : ViewModelBase, IDisposable
         _hostBuild = hostBuild;
         _pullIt = pullIt;
 
-        IObservable<T> ToUi<T>(IObservable<T> source) => _ui is null ? source : source.ObserveOn(_ui);
+        IObservable<T> ToUi<T>(IObservable<T> source) => source.ObserveOnUi(_ui);
 
         // Search: a null request means "cancel". Each new request replaces the one still running.
         var searchOutcomes = _searches

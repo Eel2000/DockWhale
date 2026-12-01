@@ -669,7 +669,7 @@ public partial class MainViewModel : ViewModelBase
     {
         StopLiveUpdates();
         var changes = _docker.Changes();
-        if (_uiContext is not null) changes = changes.ObserveOn(_uiContext);
+        changes = changes.ObserveOnUi(_uiContext);
         _live = changes.Subscribe(_ =>
             ReloadSilentlyAsync().SafeFireAndForget(continueOnCapturedContext: true));
     }

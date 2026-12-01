@@ -144,7 +144,7 @@ public partial class ComposeViewModel : ViewModelBase
         Append("$ " + title);
         try
         {
-            var onUi = _ui is null ? stream : stream.ObserveOn(_ui);
+            var onUi = stream.ObserveOnUi(_ui);
             await onUi.Do(Append).LastOrDefaultAsync();
             Append(Strings.Common_LineDone);
         }

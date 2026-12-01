@@ -36,6 +36,7 @@ concurrency:
 jobs:
   release:
     runs-on: windows-latest
+    timeout-minutes: 25   # a stuck step must not hold the release queue for the default 6 hours
     env:
       GH_TOKEN: ${{ github.token }}
       DOTNET_NOLOGO: true
@@ -83,7 +84,7 @@ jobs:
           exit 0
 
       - name: Test
-        run: dotnet test tests/DockerWinServer.Tests -c Release
+        run: dotnet test tests/DockerWinServer.Tests -c Release --blame-hang-timeout 3m   # a hung test is named and the step fails fast
 
       - name: Publish the app
         shell: pwsh

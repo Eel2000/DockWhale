@@ -151,10 +151,10 @@ public sealed partial class LogsViewModel : ViewModelBase, IDisposable
         _active = true;
 
         var batches = _incoming.Buffer(TimeSpan.FromMilliseconds(250)).Where(b => b.Count > 0);
-        _pipeline = (_ui is null ? batches : batches.ObserveOn(_ui)).Subscribe(OnBatch);
+        _pipeline = batches.ObserveOnUi(_ui).Subscribe(OnBatch);
 
         var events = _docker.HostEventStream();
-        _eventSubscription = (_ui is null ? events : events.ObserveOn(_ui)).Subscribe(OnHostEvent);
+        _eventSubscription = events.ObserveOnUi(_ui).Subscribe(OnHostEvent);
 
         SyncStreams();
         _ = LoadHistoryAsync();

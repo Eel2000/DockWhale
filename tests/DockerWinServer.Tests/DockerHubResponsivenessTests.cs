@@ -12,6 +12,28 @@ public sealed class DockerHubResponsivenessTests
     }
 
     [Fact]
+    public void Creating_the_view_model_leaves_no_operation_open_on_the_ui_context()
+    {
+        // Regression: ObserveOn(SynchronizationContext) keeps an operation open until the subscription ends, which made
+        // xUnit's context wait forever and the test process never exit (seen as a hung release build).
+        var ui = new RecordingSyncContext();
+        var original = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(ui);
+        try
+        {
+            var vm = new DockerHubViewModel(new DockerHubClient(new FakeHubHandler(new())), () => 17763, _ => { });
+            vm.Query = "x";
+
+            Assert.Equal(0, ui.OpenOperations);
+            vm.Dispose();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(original);
+        }
+    }
+
+    [Fact]
     public async Task Search_returns_at_once_and_the_answer_arrives_later()
     {
         var handler = new SlowHubHandler(HubSamples.Search);

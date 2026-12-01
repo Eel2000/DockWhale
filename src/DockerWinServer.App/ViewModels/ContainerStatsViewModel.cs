@@ -120,7 +120,7 @@ public sealed partial class ContainerStatsViewModel(DockerService docker, Func<C
         _subscription?.Dispose();
         _ended = false;
         var stream = docker.Stats(container().Id).Catch(Observable.Empty<StatsSample>());
-        _subscription = (_ui is null ? stream : stream.ObserveOn(_ui)).Subscribe(AddSample, () => _ended = true);
+        _subscription = stream.ObserveOnUi(_ui).Subscribe(AddSample, () => _ended = true);
     }
 
     public void Deactivate()

@@ -163,7 +163,7 @@ public sealed partial class ContainerLogTabViewModel : ViewModelBase, IDisposabl
             .Catch(Observable.Empty<LogLine>())
             .Buffer(TimeSpan.FromMilliseconds(250))
             .Where(b => b.Count > 0);
-        _subscription = (_ui is null ? batches : batches.ObserveOn(_ui)).Subscribe(AddLines, () => _ended = true);
+        _subscription = batches.ObserveOnUi(_ui).Subscribe(AddLines, () => _ended = true);
     }
 
     public void Deactivate()

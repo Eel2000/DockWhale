@@ -269,7 +269,7 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         _active = true;
 
         var events = _docker.HostEventStream();
-        _eventSubscription = (_ui is null ? events : events.ObserveOn(_ui)).Subscribe(OnLiveEvent);
+        _eventSubscription = events.ObserveOnUi(_ui).Subscribe(OnLiveEvent);
 
         _ = LoadAsync();
         ActivateTab();
