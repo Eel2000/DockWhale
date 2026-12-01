@@ -330,13 +330,35 @@ public sealed class DockerService : IDisposable
         failure.ThrowIfAny();
     }
 
+    /// <summary>True when the image is already on this server (so a run does not need to pull it first).</summary>
+    public async Task<bool> ImageExistsAsync(string image, CancellationToken ct = default)
+    {
+        try
+        {
+            await Client.Images.InspectImageAsync(image, ct);
+            return true;
+        }
+        catch (DockerApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Builds an image from a folder that contains a Dockerfile.</summary>
-    public async Task BuildImageAsync(string folder, ImageReference tag, IProgress<JSONMessage> progress, CancellationToken ct = default)
+    public async Task BuildImageAsync(string folder, BuildOptions options, IProgress<JSONMessage> progress, CancellationToken ct = default)
     {
         await using var context = BuildContext.CreateTar(folder, out _);
         var failure = new StreamFailure();
         await Client.Images.BuildImageFromDockerfileAsync(
-            new ImageBuildParameters { Tags = [tag.Display], Remove = true, Dockerfile = "Dockerfile" },
+            new ImageBuildParameters
+            {
+                Tags = [options.Tag.Display],
+                Remove = true,
+                Dockerfile = "Dockerfile",
+                BuildArgs = options.Args.ToDictionary(a => a.Key, a => a.Value),
+                Target = options.Target,
+                NoCache = options.NoCache,
+            },
             context, [], new Dictionary<string, string>(), failure.Watch(progress), ct);
         failure.ThrowIfAny();
     }

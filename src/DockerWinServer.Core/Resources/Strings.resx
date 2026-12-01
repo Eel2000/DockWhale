@@ -528,6 +528,14 @@
   <data name="Images_BuildNoDockerfile" xml:space="preserve"><value>That folder has no file named Dockerfile.</value></data>
   <data name="Images_BuildName" xml:space="preserve"><value>Name for the image, for example myapp:1.0</value></data>
   <data name="Images_BuildStart" xml:space="preserve"><value>Build</value></data>
+  <data name="Images_BuildArgs" xml:space="preserve"><value>Build arguments (optional)</value></data>
+  <data name="Images_BuildArgsHint" xml:space="preserve"><value>One per line, as NAME=value. They fill the ARG lines of the Dockerfile.</value></data>
+  <data name="Images_BuildTarget" xml:space="preserve"><value>Stop at stage (optional)</value></data>
+  <data name="Images_BuildNoCache" xml:space="preserve"><value>Do not use the cache</value></data>
+  <data name="Images_Err_BuildArg" xml:space="preserve"><value>"{0}" is not a build argument. Use NAME=value.</value><comment>{0} = the line that was typed</comment></data>
+  <data name="Images_Err_BuildTarget" xml:space="preserve"><value>The stage name can use letters, digits, dots, dashes and underscores.</value></data>
+  <data name="Run_Pulling" xml:space="preserve"><value>The image is not on this server yet. Pulling {0}…</value><comment>{0} = image name</comment></data>
+  <data name="Run_PullingProgress" xml:space="preserve"><value>Pulling {0}: {1} of {2} layers done.</value><comment>{0} = image name, {1} = layers finished, {2} = layers found so far</comment></data>
   <data name="Images_Building" xml:space="preserve"><value>Building {0}…</value><comment>{0} = image name</comment></data>
   <data name="Images_Built" xml:space="preserve"><value>Built {0}.</value><comment>{0} = image name</comment></data>
   <data name="Images_BuildFailed" xml:space="preserve"><value>Could not build {0}. {1}</value><comment>{0} = image name, {1} = reason</comment></data>

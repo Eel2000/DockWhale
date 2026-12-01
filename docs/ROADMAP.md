@@ -16,13 +16,13 @@ live Docker engine yet**.
 
 | Item | What it includes |
 | --- | --- |
-| **Run a container** | A form from the Containers page and from an image: image, name, ports, volumes and folders, environment, restart policy, isolation (default, process, Hyper-V), network. Checks the input before calling the engine and explains errors in plain words. |
+| **Run a container** | A form from the Containers page and from an image: image, name, ports, volumes and folders, environment, restart policy, isolation (default, process, Hyper-V), network. Checks the input before calling the engine, pulls the image first when it is not on the server (with progress and your saved registry login), and explains errors in plain words. |
 | **Registry sign-in** | Sign in to Docker Hub or any registry under Settings. The registry checks the login before it is saved. Passwords and tokens are stored encrypted for the current Windows user and used for pull and push. |
-| **Image housekeeping** | Remove an image, tag it, push it, remove unused images, and build an image from a folder with a Dockerfile (`.dockerignore` honoured, live build output, cancel). |
+| **Image housekeeping** | Remove an image, tag it, push it, remove unused images, and build an image from a folder with a Dockerfile (`.dockerignore` honoured, build arguments, stop at a stage, no-cache, live build output, cancel). |
 | **Interactive terminal** | A session on the Exec tab that stays open, so `cd` and variables carry over. Output is plain text; full-screen programs (vim, top) are not supported. |
 
-Known limits: no image build arguments or multi-stage targets in the form, no Windows credential-helper support, no
-`docker login` token refresh (tokens are used as saved).
+Known limits: no Windows credential-helper support (sign-ins are kept in DockWhale only), no build secrets or
+SSH forwarding, and no multi-platform builds. The next step for this phase is the real-server test.
 
 ## Phase 2: Disk and housekeeping screens
 

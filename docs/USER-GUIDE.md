@@ -15,7 +15,7 @@ address in Settings.
 
 ## Containers
 
-- **Run container** opens a form: image, name (optional), ports, folders and volumes, environment variables, restart policy, isolation and network. Type one entry per line. Mistakes are listed before anything is sent to Docker, and a failed start is explained in plain words (image missing, name taken, port busy).
+- **Run container** opens a form (an image that is not on the server yet is pulled first): image, name (optional), ports, folders and volumes, environment variables, restart policy, isolation and network. Type one entry per line. Mistakes are listed before anything is sent to Docker, and a failed start is explained in plain words (image missing, name taken, port busy).
 - Click a **name** to open its page.
 - Tick rows and use **Start / Stop / Restart / Delete** at the top. Deleting asks for confirmation.
 - Banners warn about restart loops and containers that cannot start (for example an image built for a
@@ -42,7 +42,7 @@ Exec, Files and Stats need a running container.
   For official Windows tags DockWhale tells you before downloading whether the image will run on this server.
   For a private image, sign in to its registry under Settings first.
 - **Run**, **Tag**, **Push** and **Remove** appear when you select an image. Run opens the Containers form with the image filled in. Tag adds another name; push sends the image to the registry named in it (you must be signed in to that registry).
-- **Build image**: choose a folder that contains a `Dockerfile`, give the image a name and press Build. Files listed in `.dockerignore` are left out. The build output is shown as it runs, and you can cancel.
+- **Build image**: choose a folder that contains a `Dockerfile`, give the image a name and press Build. Files listed in `.dockerignore` are left out. Optional: build arguments (`NAME=value`, one per line), a stage to stop at for multi-stage Dockerfiles, and "Do not use the cache". The build output is shown as it runs, and you can cancel.
 - **Remove unused** deletes every image no container uses, after asking.
 
 ## Volumes and Networks

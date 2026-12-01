@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Docker.DotNet.Models;
 using DockerWinServer.Core;
 using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
 /// <summary>The "Run a container" form on the Containers page.</summary>
-public sealed partial class RunContainerViewModel(DockerService docker, Func<Task> reload) : ViewModelBase
+public sealed partial class RunContainerViewModel(DockerService docker, Func<Task> reload, RegistryStore? registries = null) : ViewModelBase
 {
     public IReadOnlyList<string> RestartChoices { get; } =
         [Strings.Restart_No, Strings.Restart_Always, Strings.Restart_UnlessStopped, Strings.Restart_OnFailure];
@@ -87,6 +88,10 @@ public sealed partial class RunContainerViewModel(DockerService docker, Func<Tas
         ResultText = Strings.Run_Working;
         try
         {
+            // Like Docker Desktop: an image that is not on this server yet is pulled first.
+            if (!await docker.ImageExistsAsync(spec.Image) && ImageReference.Parse(spec.Image) is { } reference)
+                await PullFirstAsync(reference);
+
             var id = await docker.RunContainerAsync(spec);
             await reload();
             ResultIsBad = false;
@@ -102,6 +107,20 @@ public sealed partial class RunContainerViewModel(DockerService docker, Func<Tas
         {
             IsRunning = false;
         }
+    }
+
+    /// <summary>Pulls the image with the saved registry sign-in, showing how many layers are done.</summary>
+    private async Task PullFirstAsync(ImageReference reference)
+    {
+        ResultText = Strings.Run_Pulling.Fmt(reference.Display);
+        var layers = new PullProgress();
+        var progress = new Progress<JSONMessage>(m =>
+        {
+            layers.Apply(m);
+            if (layers.LayerCount > 0)
+                ResultText = Strings.Run_PullingProgress.Fmt(reference.Display, layers.DoneCount, layers.LayerCount);
+        });
+        await docker.PullImageAsync(reference, progress, registries?.Find(RegistryNames.ServerFor(reference.Repository)));
     }
 
     private void ResetFields()

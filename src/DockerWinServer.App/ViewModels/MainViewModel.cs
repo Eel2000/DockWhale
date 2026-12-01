@@ -38,7 +38,7 @@ public partial class MainViewModel : ViewModelBase
         Networks = new NetworksViewModel(_docker, work => Guard(work));
         Logs = new LogsViewModel(_docker, () => _allContainers, () => IsConnected, work => Guard(work));
         Pull = new PullImageViewModel(_docker, () => Engine?.HostBuild, LoadAllAsync, name => _allImages.FirstOrDefault(i => i.FullName == name), _registryStore);
-        Run = new RunContainerViewModel(_docker, LoadAllAsync);
+        Run = new RunContainerViewModel(_docker, LoadAllAsync, _registryStore);
         ImageActions = new ImageActionsViewModel(_docker, _registryStore, () => SelectedImage, LoadAllAsync);
         Registries = new RegistriesViewModel(_docker, _registryStore);
         Registries.Reload();

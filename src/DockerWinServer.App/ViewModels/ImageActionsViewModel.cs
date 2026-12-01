@@ -175,6 +175,10 @@ public sealed partial class ImageActionsViewModel(DockerService docker, Registry
     [NotifyCanExecuteChangedFor(nameof(StartBuildCommand))]
     public partial string BuildName { get; set; } = "";
 
+    [ObservableProperty] public partial string BuildArgs { get; set; } = "";
+    [ObservableProperty] public partial string BuildTarget { get; set; } = "";
+    [ObservableProperty] public partial bool BuildNoCache { get; set; }
+
     public string BuildFolderText => BuildFolder.Length > 0 ? BuildFolder : Strings.Images_BuildNoFolder;
 
     [RelayCommand]
@@ -207,10 +211,23 @@ public sealed partial class ImageActionsViewModel(DockerService docker, Registry
             return;
         }
 
+        var (args, argErrors) = BuildArgsParser.Parse(BuildArgs);
+        if (argErrors.Count > 0)
+        {
+            Say(string.Join(Environment.NewLine, argErrors), bad: true);
+            return;
+        }
+        if (!BuildArgsParser.IsValidStage(BuildTarget))
+        {
+            Say(Strings.Images_Err_BuildTarget, bad: true);
+            return;
+        }
+
+        var options = new BuildOptions(tag, args, BuildTarget.Trim(), BuildNoCache);
         var progress = new Progress<JSONMessage>(m => AppendLog(m.Stream ?? m.Status));
         await Work(Strings.Images_Building.Fmt(tag.Display), async ct =>
         {
-            await docker.BuildImageAsync(BuildFolder, tag, progress, ct);
+            await docker.BuildImageAsync(BuildFolder, options, progress, ct);
             await reload();
             Say(Strings.Images_Built.Fmt(tag.Display));
         }, ex => Strings.Images_BuildFailed.Fmt(tag.Display, PullErrors.Describe(ex.Message)));

@@ -430,6 +430,27 @@
                                             <Button Grid.Column="3" Classes="btn" Content="{x:Static res:Strings.Pull_Close}" Command="{Binding ImageActions.ClosePanelCommand}"
                                                     IsEnabled="{Binding ImageActions.CanEdit}" />
                                         </Grid>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Images_BuildArgs}" Classes="th" />
+                                                <Border Classes="searchbox" Padding="8,4">
+                                                    <TextBox Classes="plain" Text="{Binding ImageActions.BuildArgs}" AcceptsReturn="True" Height="60"
+                                                             IsEnabled="{Binding ImageActions.CanEdit}" VerticalContentAlignment="Top"
+                                                             FontFamily="Cascadia Mono, Consolas, monospace" />
+                                                </Border>
+                                                <TextBlock Text="{x:Static res:Strings.Images_BuildArgsHint}" Classes="muted small" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="8">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{x:Static res:Strings.Images_BuildTarget}" Classes="th" />
+                                                    <Border Classes="searchbox" MinHeight="32">
+                                                        <TextBox Classes="plain" Text="{Binding ImageActions.BuildTarget}" IsEnabled="{Binding ImageActions.CanEdit}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <CheckBox IsChecked="{Binding ImageActions.BuildNoCache}" Content="{x:Static res:Strings.Images_BuildNoCache}"
+                                                          IsEnabled="{Binding ImageActions.CanEdit}" />
+                                            </StackPanel>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 

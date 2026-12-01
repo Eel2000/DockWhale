@@ -118,4 +118,27 @@ public sealed class ImageActionsViewModelTests : IDisposable
         vm.AskPruneCommand.Execute(null);
         Assert.True(vm.IsPruneOpen);
     }
+
+    [Fact]
+    public async Task Build_arguments_and_the_stage_are_checked_before_anything_is_sent()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "Dockerfile"), "FROM scratch");
+        var vm = Create(null);
+        vm.OpenBuildCommand.Execute(null);
+        vm.BuildFolder = _folder;
+        vm.BuildName = "app:1";
+
+        vm.BuildArgs = "not an argument";
+        await vm.StartBuildCommand.ExecuteAsync(null);
+        Assert.True(vm.StatusShowsBad);
+        Assert.Contains("not an argument", vm.StatusText);
+
+        vm.BuildArgs = "A=1";
+        vm.BuildTarget = "bad stage";
+        await vm.StartBuildCommand.ExecuteAsync(null);
+        Assert.True(vm.StatusShowsBad);
+        Assert.DoesNotContain("not an argument", vm.StatusText);
+        Assert.False(vm.IsBusy);
+    }
 }
