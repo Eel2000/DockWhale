@@ -434,6 +434,27 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial string StatusText { get; set; } = Strings.Status_NotConnected;
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
+
+    /// <summary>True when the engine refused the connection and DockWhale is not elevated: the banner then offers a restart as administrator.</summary>
+    [ObservableProperty] public partial bool NeedsAdmin { get; set; }
+
+    partial void OnErrorMessageChanged(string? value)
+    {
+        if (value is null) NeedsAdmin = false;
+    }
+
+    private string DescribeConnectError(Exception ex)
+    {
+        var elevated = Elevation.IsAdministrator();
+        NeedsAdmin = AccessDeniedErrors.OffersRestart(ex, elevated);
+        return AccessDeniedErrors.Describe(ex, elevated) ?? Strings.Error_ConnectFailed.Fmt(ex.Message);
+    }
+
+    [RelayCommand]
+    private void RestartAsAdmin()
+    {
+        if (Elevation.RestartElevated()) AppShutdown.Now();   // the new copy is already starting; this one closes
+    }
     [ObservableProperty] public partial EngineInfo? Engine { get; set; }
 
     /// <summary>Host chip, name part: the server's own name, or "This server" until we know it.</summary>
@@ -651,7 +672,7 @@ public partial class MainViewModel : ViewModelBase
                 StatusText = Strings.Status_NotConnected;
                 throw;
             }
-        }, describeError: ex => Strings.Error_ConnectFailed.Fmt(ex.Message));
+        }, describeError: DescribeConnectError);
     }
 
     [RelayCommand]

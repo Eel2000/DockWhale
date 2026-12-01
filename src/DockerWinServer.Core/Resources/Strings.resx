@@ -406,6 +406,9 @@
   <data name="Error_ConnectFailed" xml:space="preserve"><value>Could not connect to the Docker engine. Check the Engine page for host readiness. {0}</value><comment>{0} = technical reason</comment></data>
   <data name="Error_StartupFailed" xml:space="preserve"><value>Startup failed: {0}</value><comment>{0} = technical reason</comment></data>
   <data name="Error_NotConnected" xml:space="preserve"><value>Not connected to a Docker engine.</value></data>
+  <data name="Error_AccessDeniedNotAdmin" xml:space="preserve"><value>Windows did not let DockWhale talk to the Docker engine, because DockWhale is not running as administrator. Restart it as administrator.</value></data>
+  <data name="Error_AccessDeniedAdmin" xml:space="preserve"><value>Windows refused access to the Docker engine even though DockWhale runs as administrator. The engine may only allow another user group: check the "group" setting in C:\ProgramData\docker\config\daemon.json, make sure your account is in that group, then restart the Docker service.</value></data>
+  <data name="Error_RestartAsAdmin" xml:space="preserve"><value>Restart as administrator</value></data>
   <data name="Error_EngineNotRunning" xml:space="preserve"><value>The Docker engine is not running. Start the 'docker' service, or install the engine first.</value></data>
   <data name="Error_EngineTimeout" xml:space="preserve"><value>No response from the Docker engine on {0} within 10 seconds.</value><comment>{0} = where the engine runs: "this server" (Connection_ThisServer) or a remote address</comment></data>
   <data name="Connection_ThisServer" xml:space="preserve"><value>this server</value><comment>Lower-case noun phrase used inside a sentence, e.g. "…engine on this server within 10 seconds"</comment></data>
