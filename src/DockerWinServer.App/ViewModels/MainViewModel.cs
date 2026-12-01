@@ -41,6 +41,11 @@ public partial class MainViewModel : ViewModelBase
         Run = new RunContainerViewModel(_docker, LoadAllAsync, _registryStore);
         ImageActions = new ImageActionsViewModel(_docker, _registryStore, () => SelectedImage, LoadAllAsync);
         Registries = new RegistriesViewModel(_docker, _registryStore);
+        Hub = new DockerHubViewModel(new DockerHubClient(), () => Engine?.HostBuild, name =>
+        {
+            Pull.Name = name;
+            if (Pull.PullCommand.CanExecute(null)) Pull.PullCommand.Execute(null);
+        });
         Registries.Reload();
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
@@ -125,6 +130,7 @@ public partial class MainViewModel : ViewModelBase
     public RunContainerViewModel Run { get; }
     public ImageActionsViewModel ImageActions { get; }
     public RegistriesViewModel Registries { get; }
+    public DockerHubViewModel Hub { get; }
 
     /// <summary>Opens the Run form on the Containers page with the selected image filled in.</summary>
     [RelayCommand]

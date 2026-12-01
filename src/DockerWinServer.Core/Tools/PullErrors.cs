@@ -13,6 +13,7 @@ public static class PullErrors
         var text = raw ?? "";
         bool Has(string s) => text.Contains(s, StringComparison.OrdinalIgnoreCase);
 
+        if (WindowsVersionErrors.TryDescribe(text) is { } windows) return windows;
         if (Has("manifest unknown") || Has("not found") || Has("no such image") || Has("repository does not exist"))
             return Strings.Pull_Err_NotFound;
         if (Has("denied") || Has("unauthorized") || Has("authentication required") || Has("requires authentication"))

@@ -342,6 +342,37 @@
   <data name="Pull_Err_Platform" xml:space="preserve"><value>This image has no version for this server's operating system.</value></data>
   <data name="Pull_Err_Offline" xml:space="preserve"><value>Could not reach the registry. Check this server's internet connection.</value></data>
   <data name="Pull_Err_Unknown" xml:space="preserve"><value>The engine did not say why.</value></data>
+
+  <!-- Docker Hub browser -->
+  <data name="Hub_Title" xml:space="preserve"><value>Search Docker Hub</value></data>
+  <data name="Hub_SearchPlaceholder" xml:space="preserve"><value>Search for an image, for example iis or rabbitmq</value></data>
+  <data name="Hub_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Hub_Searching" xml:space="preserve"><value>Searching Docker Hub…</value></data>
+  <data name="Hub_NoResults" xml:space="preserve"><value>Nothing found. Try another word.</value></data>
+  <data name="Hub_Results" xml:space="preserve"><value>{0} results on Docker Hub</value><comment>{0} = number of matches</comment></data>
+  <data name="Hub_Official" xml:space="preserve"><value>Official</value></data>
+  <data name="Hub_Stars" xml:space="preserve"><value>{0} stars</value><comment>{0} = number of stars</comment></data>
+  <data name="Hub_Pulls" xml:space="preserve"><value>{0} pulls</value><comment>{0} = number of downloads, like 4.2M</comment></data>
+  <data name="Hub_TagsTitle" xml:space="preserve"><value>Tags of {0}</value><comment>{0} = image name</comment></data>
+  <data name="Hub_LoadingTags" xml:space="preserve"><value>Loading the tags…</value></data>
+  <data name="Hub_OnlyRunnable" xml:space="preserve"><value>Only tags that can run on this server</value></data>
+  <data name="Hub_NoTags" xml:space="preserve"><value>This image has no tags.</value></data>
+  <data name="Hub_NoRunnableTags" xml:space="preserve"><value>None of the tags loaded so far can run on this server. Untick the box to see all of them, or load more.</value></data>
+  <data name="Hub_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="Hub_PullTag" xml:space="preserve"><value>Pull</value></data>
+  <data name="Hub_RunsHere" xml:space="preserve"><value>Runs on this server</value></data>
+  <data name="Hub_NeedsHyperV" xml:space="preserve"><value>Needs Hyper-V isolation</value></data>
+  <data name="Hub_TooNew" xml:space="preserve"><value>Too new for this server</value></data>
+  <data name="Hub_LinuxOnly" xml:space="preserve"><value>Linux image</value></data>
+  <data name="Hub_UnknownCompat" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Hub_Updated" xml:space="preserve"><value>updated {0}</value><comment>{0} = date</comment></data>
+  <data name="Hub_Err_Offline" xml:space="preserve"><value>Could not reach Docker Hub. Check this server's internet connection.</value></data>
+  <data name="Hub_Err_Limit" xml:space="preserve"><value>Docker Hub is limiting requests for now. Wait a minute and try again.</value></data>
+  <data name="Hub_Err_Status" xml:space="preserve"><value>Docker Hub answered with an error (code {0}).</value><comment>{0} = HTTP status code</comment></data>
+  <data name="Windows_BuildN" xml:space="preserve"><value>Windows build {0}</value><comment>{0} = Windows build number</comment></data>
+  <data name="Err_WindowsVersion" xml:space="preserve"><value>This image is built for {0}, but this server runs {1}. A server can only run images built for its own Windows version, or older ones with Hyper-V isolation, never newer ones. Look for a version of the image built for {1}, for example a tag ending in {2}, or update this server.</value><comment>{0} = Windows version of the image, {1} = Windows version of this server, {2} = tag suffix such as ltsc2019</comment></data>
+  <data name="Err_WindowsVersionNoTag" xml:space="preserve"><value>This image is built for {0}, but this server runs {1}. A server can only run images built for its own Windows version, or older ones with Hyper-V isolation, never newer ones. Look for a version of the image built for {1}, or update this server.</value><comment>{0} = Windows version of the image, {1} = Windows version of this server</comment></data>
+  <data name="Err_OsMismatch" xml:space="preserve"><value>The image was built for a different Windows version than this server, so it cannot start with the default isolation. If the image is older than this server, choose Hyper-V isolation; otherwise use an image built for this server.</value></data>
   <data name="Stacks_Empty" xml:space="preserve"><value>No stacks to show</value></data>
 
   <!-- Status bar -->

@@ -11,6 +11,7 @@ public static class RunErrors
         var text = raw ?? "";
         bool Has(string s) => text.Contains(s, StringComparison.OrdinalIgnoreCase);
 
+        if (WindowsVersionErrors.TryDescribe(text) is { } windows) return windows;
         if (Has("No such image") || Has("pull access denied") || Has("not found: manifest"))
             return Strings.Run_Err_NoImage;
         if (Has("is already in use") && Has("name")) return Strings.Run_Err_NameTaken;

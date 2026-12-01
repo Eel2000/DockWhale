@@ -517,6 +517,118 @@
                                         <Border Classes="alert info" IsVisible="{Binding Pull.ResultIsGood}">
                                             <TextBlock Classes="msg" Text="{Binding Pull.ResultText}" TextWrapping="Wrap" />
                                         </Border>
+
+                                        <!-- Search Docker Hub -->
+                                        <Border BorderBrush="{DynamicResource DdBorderBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                                            <StackPanel Spacing="10">
+                                                <TextBlock Text="{x:Static res:Strings.Hub_Title}" Classes="h" />
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <Border Classes="searchbox" MinHeight="34">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                            <Path Classes="icon muted" Data="{StaticResource IconSearch}" Width="14" Height="14" />
+                                                            <TextBox Grid.Column="1" Classes="plain" Text="{Binding Hub.Query}" IsEnabled="{Binding Hub.CanEdit}"
+                                                                     PlaceholderText="{x:Static res:Strings.Hub_SearchPlaceholder}">
+                                                                <TextBox.KeyBindings>
+                                                                    <KeyBinding Gesture="Enter" Command="{Binding Hub.SearchCommand}" />
+                                                                </TextBox.KeyBindings>
+                                                            </TextBox>
+                                                        </Grid>
+                                                    </Border>
+                                                    <Button Grid.Column="1" Classes="btn" Content="{x:Static res:Strings.Hub_Search}" Command="{Binding Hub.SearchCommand}" />
+                                                </Grid>
+
+                                                <Border Classes="alert bad" IsVisible="{Binding Hub.StatusShowsBad}">
+                                                    <TextBlock Classes="msg" Text="{Binding Hub.StatusText}" TextWrapping="Wrap" FontSize="13" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Hub.StatusText}" Classes="muted small" IsVisible="{Binding Hub.StatusShowsInfo}" />
+
+                                                <Border Classes="surface" ClipToBounds="True" IsVisible="{Binding Hub.HasResults}" MaxHeight="260">
+                                                    <ListBox Classes="table" ItemsSource="{Binding Hub.Results}" SelectedItem="{Binding Hub.Selected}">
+                                                        <ListBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="am:HubRepoRow">
+                                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                                    <StackPanel Spacing="1">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                                            <Border Classes="pill good" IsVisible="{Binding IsOfficial}">
+                                                                                <TextBlock Text="{x:Static res:Strings.Hub_Official}" />
+                                                                            </Border>
+                                                                        </StackPanel>
+                                                                        <TextBlock Text="{Binding Description}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding StarsText}" Classes="muted small" HorizontalAlignment="Right" />
+                                                                        <TextBlock Text="{Binding PullsText}" Classes="muted small" HorizontalAlignment="Right" />
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ListBox.ItemTemplate>
+                                                    </ListBox>
+                                                </Border>
+
+                                                <!-- Tags of the chosen image -->
+                                                <StackPanel Spacing="10" IsVisible="{Binding Hub.ShowTags}">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                        <TextBlock Text="{Binding Hub.TagsTitle}" Classes="h" FontSize="15" VerticalAlignment="Center" />
+                                                        <CheckBox Grid.Column="1" IsChecked="{Binding Hub.OnlyRunnable}" Content="{x:Static res:Strings.Hub_OnlyRunnable}" />
+                                                    </Grid>
+
+                                                    <StackPanel Spacing="6" IsVisible="{Binding Pull.IsPulling}">
+                                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Pull.Percent}" IsIndeterminate="{Binding Pull.IsIndeterminate}" />
+                                                        <TextBlock Text="{Binding Pull.StatusText}" Classes="muted small" />
+                                                    </StackPanel>
+                                                    <Border Classes="alert bad" IsVisible="{Binding Pull.ResultShowsBad}">
+                                                        <TextBlock Classes="msg" Text="{Binding Pull.ResultText}" TextWrapping="Wrap" FontSize="13" />
+                                                    </Border>
+                                                    <Border Classes="alert info" IsVisible="{Binding Pull.ResultIsGood}">
+                                                        <TextBlock Classes="msg" Text="{Binding Pull.ResultText}" TextWrapping="Wrap" FontSize="13" />
+                                                    </Border>
+
+                                                    <TextBlock Text="{x:Static res:Strings.Hub_LoadingTags}" Classes="muted small" IsVisible="{Binding Hub.IsLoadingTags}" />
+                                                    <Border Classes="alert bad" IsVisible="{Binding Hub.HasTagsError}">
+                                                        <TextBlock Classes="msg" Text="{Binding Hub.TagsError}" TextWrapping="Wrap" FontSize="13" />
+                                                    </Border>
+                                                    <TextBlock Text="{x:Static res:Strings.Hub_NoTags}" Classes="muted" FontSize="13" IsVisible="{Binding Hub.ShowNoTags}" />
+                                                    <Border Classes="alert info" IsVisible="{Binding Hub.ShowNoRunnable}">
+                                                        <TextBlock Classes="msg" Text="{x:Static res:Strings.Hub_NoRunnableTags}" TextWrapping="Wrap" FontSize="13" />
+                                                    </Border>
+
+                                                    <Border Classes="surface" ClipToBounds="True" IsVisible="{Binding Hub.HasTags}" MaxHeight="320">
+                                                        <ScrollViewer>
+                                                            <ItemsControl ItemsSource="{Binding Hub.Tags}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="am:HubTagRow">
+                                                                        <Border Classes="row">
+                                                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                                                                                <StackPanel Spacing="1" VerticalAlignment="Center">
+                                                                                    <TextBlock Text="{Binding Name}" Classes="mono" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                                    <TextBlock Classes="muted small" TextTrimming="CharacterEllipsis">
+                                                                                        <Run Text="{Binding PlatformText}" />
+                                                                                        <Run Text=" · " />
+                                                                                        <Run Text="{Binding SizeText}" />
+                                                                                        <Run Text=" · " />
+                                                                                        <Run Text="{Binding UpdatedText}" />
+                                                                                    </TextBlock>
+                                                                                </StackPanel>
+                                                                                <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center"
+                                                                                        Classes.good="{Binding IsRunsHere}" Classes.info="{Binding IsNeedsHyperV}" Classes.bad="{Binding IsTooNew}">
+                                                                                    <TextBlock Text="{Binding RunsText}" />
+                                                                                </Border>
+                                                                                <Button Grid.Column="2" Classes="primary" Padding="12,3" FontSize="12" Content="{x:Static res:Strings.Hub_PullTag}"
+                                                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Hub.PullTagCommand}"
+                                                                                        CommandParameter="{Binding}" />
+                                                                            </Grid>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </Border>
+                                                    <Button Classes="btn" HorizontalAlignment="Left" Content="{x:Static res:Strings.Hub_LoadMore}"
+                                                            Command="{Binding Hub.LoadMoreCommand}" IsVisible="{Binding Hub.CanLoadMore}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
