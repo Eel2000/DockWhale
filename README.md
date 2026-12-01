@@ -83,7 +83,8 @@ The files are **not code-signed yet** (the release pipeline is ready to sign the
 ### Requirements
 
 - Windows Server 2019, 2022 or 2025 (also works on Windows 10/11 with Docker Engine), x64.
-- A Docker engine, either already installed or installed by DockWhale (needs administrator rights and may need a restart).
+- Administrator rights. DockWhale asks for them once when it starts (the Windows UAC prompt), because it manages the Docker service and can install or remove the engine.
+- A Docker engine, either already installed or installed by DockWhale (installing may need a restart).
 - Internet access only for installing the engine or Compose, and for pulling images.
 
 ## Build from source
@@ -125,7 +126,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/USER-GUIDE.md](docs/
 ## Built with
 
 .NET 11 · [Avalonia](https://avaloniaui.net) 12 · [Docker.DotNet.Enhanced](https://github.com/Docker-DotNet/Docker.DotNet.Enhanced) ·
-[Rx.NET](https://github.com/dotnet/reactive) · [ProcessX](https://github.com/Cysharp/ProcessX) ·
+[Rx.NET](https://github.com/dotnet/reactive) ·
 [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) · [AsyncAwaitBestPractices](https://github.com/brminnick/AsyncAwaitBestPractices)
 
 ## Status

@@ -3,7 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <!-- Release builds ask for administrator rights; Debug builds do not (see the comments in the manifests). -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationManifest Condition="'$(Configuration)' == 'Debug'">app.debug.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- The exe is DockWhale.exe. Namespaces keep the project name. -->
     <AssemblyName>DockWhale</AssemblyName>
