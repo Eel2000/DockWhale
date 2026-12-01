@@ -77,7 +77,7 @@ The very first launch takes a few extra seconds while it unpacks itself.
 
 Choose whether to use the Docker engine already on the server or have DockWhale install it.
 
-The files are **not code-signed yet**, so Windows SmartScreen may warn on first launch
+The files are **not code-signed yet** (the release pipeline is ready to sign them, see [docs/SIGNING.md](docs/SIGNING.md)), so Windows SmartScreen may warn on first launch
 ("More info" → "Run anyway").
 
 ### Requirements
@@ -136,4 +136,21 @@ exercised end to end against a live Docker engine. Expect rough edges and please
 
 ## License
 
-No license has been chosen yet. All rights reserved by Eliezer Bwana until one is added.
+Copyright (c) 2026 Eliezer Bwana. Licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only): you may use, study, share and modify DockWhale, and anyone who distributes it or a modified version must do so under the same license with the source available. The libraries it uses are MIT-licensed and compatible.
+
+## Code signing policy
+
+We are applying to the [SignPath Foundation](https://signpath.org) for free code signing. Once accepted, releases are signed
+with a certificate issued to the SignPath Foundation, and this section will read: *Free code signing provided by
+[SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).*
+
+- **Roles:** the repository owner, Eliezer Bwana, is the only committer, reviewer and approver of signing requests.
+- **What is signed:** only files built by the [Release workflow](.github/workflows/release.yml) from this repository on
+  GitHub-hosted runners.
+- **Privacy:** this program does not send information to other networked systems unless the user asks for it
+  (installing the Docker engine or Compose, pulling or pushing an image, signing in to a registry, connecting to another
+  server). It has no telemetry.
+
+More in [docs/SIGNING.md](docs/SIGNING.md).
+
+

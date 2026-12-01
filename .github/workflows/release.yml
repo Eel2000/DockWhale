@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # SignPath reads the uploaded build artifact to sign it
 
 concurrency:
   group: release
@@ -39,6 +40,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # "true" once SignPath is connected (docs/SIGNING.md); until then releases go out unsigned.
+      SIGNING: ${{ secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' }}
 
     steps:
       - name: Check out
@@ -89,12 +92,86 @@ jobs:
           dotnet publish src/DockerWinServer.App -c Release -p:Version=$v -p:InformationalVersion=$v -p:DebugType=none -o publish
           if (-not (Test-Path publish/DockWhale.exe)) { throw 'publish/DockWhale.exe was not produced.' }
 
+      # ---- Code signing with SignPath (runs only when SIGNPATH_API_TOKEN is set; see docs/SIGNING.md) ----
+      # The exe is signed first, so the installer carries the signed exe; then the installer itself is signed.
+      - name: Upload the unsigned app
+        if: env.SIGNING == 'true'
+        id: unsigned-exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: publish/DockWhale.exe
+
+      - name: Sign the app
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'DockWhale' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_EXE_CONFIG_SLUG || 'exe' }}
+          github-artifact-id: ${{ steps.unsigned-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-exe
+
+      - name: Use the signed app
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed-exe -Recurse -Filter DockWhale.exe | Select-Object -First 1
+          if (-not $signed) { throw 'SignPath returned no DockWhale.exe.' }
+          Copy-Item $signed.FullName publish/DockWhale.exe -Force
+
       - name: Build the installer
         shell: pwsh
         run: |
           $v = '${{ steps.version.outputs.version }}'
           $exe = (Resolve-Path publish/DockWhale.exe).Path
           dotnet build installer/DockWhale.Installer.wixproj -c Release -p:ProductVersion=$v "-p:AppExe=$exe"
+          $msi = Get-ChildItem installer/bin -Recurse -Filter "DockWhale-$v-win-x64.msi" | Select-Object -First 1
+          if (-not $msi) { throw 'The installer was not produced.' }
+          "MSI_PATH=$($msi.FullName)" >> $env:GITHUB_ENV
+
+      - name: Upload the unsigned installer
+        if: env.SIGNING == 'true'
+        id: unsigned-msi
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-msi
+          path: ${{ env.MSI_PATH }}
+
+      - name: Sign the installer
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'DockWhale' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_MSI_CONFIG_SLUG || 'msi' }}
+          github-artifact-id: ${{ steps.unsigned-msi.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-msi
+
+      - name: Use the signed installer
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed-msi -Recurse -Filter *.msi | Select-Object -First 1
+          if (-not $signed) { throw 'SignPath returned no installer.' }
+          Copy-Item $signed.FullName $env:MSI_PATH -Force
+
+      - name: Check the signatures
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          # A release must never go out half-signed when signing is switched on.
+          foreach ($path in @((Resolve-Path publish/DockWhale.exe).Path, $env:MSI_PATH)) {
+            $sig = Get-AuthenticodeSignature $path
+            "$(Split-Path $path -Leaf): $($sig.Status) ($($sig.SignerCertificate.Subject))"
+            if ($sig.Status -ne 'Valid') { throw "$(Split-Path $path -Leaf) is not validly signed: $($sig.StatusMessage)" }
+          }
 
       - name: Collect release files
         shell: pwsh
@@ -118,6 +195,11 @@ jobs:
           # A tag left over without a release (for example one pushed by hand) is moved to this build.
           if (git ls-remote --tags origin "refs/tags/$tag") { git push origin ":refs/tags/$tag" }
           git tag -d $tag 2>$null; $global:LASTEXITCODE = 0
+          $trust = if ($env:SIGNING -eq 'true') {
+            'The installer and the app are digitally signed (right-click the file, Properties, Digital Signatures). Windows may still show a SmartScreen notice for a few downloads while the signature builds reputation.'
+          } else {
+            'The files are not code-signed yet, so Windows SmartScreen may warn on first launch (More info, then Run anyway).'
+          }
           $notes = @"
           ## DockWhale $v
 
@@ -126,7 +208,7 @@ jobs:
 
           **Portable:** download ``DockWhale-$v-win-x64.exe`` and run it. Nothing to install, no .NET needed.
 
-          The files are not code-signed yet, so Windows SmartScreen may warn on first launch (More info, then Run anyway).
+          $trust
           Checksums are in ``SHA256SUMS.txt``.
           "@
           gh release create $tag dist/* --target $env:GITHUB_SHA --title "DockWhale $v" --notes $notes --generate-notes
