@@ -18,10 +18,23 @@ public sealed class DockerHubViewModelTests
     private static async Task<DockerHubViewModel> SearchAndSelect(DockerHubViewModel vm, string repo = "micdenny/rabbitmq-windows")
     {
         vm.Query = "rabbitmq";
-        await vm.SearchCommand.ExecuteAsync(null);
+        await Search(vm);
         vm.Selected = vm.Results.Single(r => r.Name == repo);
         await WaitForTags(vm);
         return vm;
+    }
+
+    /// <summary>Starts a search the way the button does (it returns at once) and waits for the answer.</summary>
+    private static async Task Search(DockerHubViewModel vm)
+    {
+        vm.SearchCommand.Execute(null);
+        await Until(() => !vm.IsSearching);
+    }
+
+    private static async Task Until(Func<bool> condition)
+    {
+        for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(20);
+        Assert.True(condition(), "timed out waiting for the Docker Hub view model");
     }
 
     private static async Task WaitForTags(DockerHubViewModel vm)
@@ -45,7 +58,7 @@ public sealed class DockerHubViewModelTests
         var (vm, _) = Create(17763);
         vm.Query = "rabbitmq";
 
-        await vm.SearchCommand.ExecuteAsync(null);
+        await Search(vm);
 
         Assert.Equal(2, vm.Results.Count);
         Assert.True(vm.HasResults);
@@ -153,7 +166,7 @@ public sealed class DockerHubViewModelTests
         var vm = new DockerHubViewModel(new DockerHubClient(handler), () => 17763, _ => { });
         vm.Query = "x";
 
-        await vm.SearchCommand.ExecuteAsync(null);
+        await Search(vm);
 
         Assert.True(vm.StatusShowsBad);
         Assert.False(vm.IsSearching);

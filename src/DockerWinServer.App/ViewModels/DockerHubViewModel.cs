@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Concurrency;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Threading;
-using System.Threading.Tasks;
-using AsyncAwaitBestPractices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DockerWinServer.Core.Resources;
@@ -13,14 +15,58 @@ namespace DockerWinServer.App.ViewModels;
 
 /// <summary>
 /// Search Docker Hub, look at an image's tags (and whether each can run on this server), and pull one.
-/// Pulling is handed to <paramref name="pullIt"/> so it uses the normal pull panel: progress, sign-in and error messages.
+/// Pulling is handed to the callback so it uses the normal pull panel: progress, sign-in and error messages.
+/// <para>
+/// All Docker Hub work runs on the thread pool through Rx and only the results come back to the UI thread, so the
+/// window never waits for the network. <c>Switch</c> cancels an older request when a newer one starts.
+/// </para>
 /// </summary>
-public sealed partial class DockerHubViewModel(DockerHubClient hub, Func<int?> hostBuild, Action<string> pullIt) : ViewModelBase
+public sealed partial class DockerHubViewModel : ViewModelBase, IDisposable
 {
-    private CancellationTokenSource? _searchCts;
-    private CancellationTokenSource? _tagsCts;
+    private readonly Func<int?> _hostBuild;
+    private readonly Action<string> _pullIt;
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private readonly CompositeDisposable _subscriptions = [];
+
+    // A request goes into a subject; the pipeline below runs it on the thread pool and hands the outcome to the UI thread.
+    private readonly Subject<string?> _searches = new();
+    private readonly Subject<(HubRepository Repository, int Page)?> _tagRequests = new();
+
     private readonly List<HubTag> _allTags = [];
     private int _tagPage;
+
+    private sealed record SearchOutcome(HubPage<HubRepository>? Page, string? Error);
+
+    private sealed record TagOutcome(HubRepository Repository, int Page, HubPage<HubTag>? Result, string? Error);
+
+    public DockerHubViewModel(DockerHubClient hub, Func<int?> hostBuild, Action<string> pullIt)
+    {
+        _hostBuild = hostBuild;
+        _pullIt = pullIt;
+
+        IObservable<T> ToUi<T>(IObservable<T> source) => _ui is null ? source : source.ObserveOn(_ui);
+
+        // Search: a null request means "cancel". Each new request replaces the one still running.
+        var searchOutcomes = _searches
+            .Select(query => query is null
+                ? Observable.Empty<SearchOutcome>()
+                : Observable.FromAsync(ct => hub.SearchAsync(query, 1, ct))
+                    .Select(page => new SearchOutcome(page, null))
+                    .Catch((Exception ex) => Observable.Return(new SearchOutcome(null, UserText.Sanitize(ex.Message))))
+                    .SubscribeOn(TaskPoolScheduler.Default))
+            .Switch();
+        _subscriptions.Add(ToUi(searchOutcomes).Subscribe(OnSearchOutcome));
+
+        var tagOutcomes = _tagRequests
+            .Select(request => request is not { } r
+                ? Observable.Empty<TagOutcome>()
+                : Observable.FromAsync(ct => hub.GetTagsAsync(r.Repository, r.Page, ct))
+                    .Select(result => new TagOutcome(r.Repository, r.Page, result, null))
+                    .Catch((Exception ex) => Observable.Return(new TagOutcome(r.Repository, r.Page, null, UserText.Sanitize(ex.Message))))
+                    .SubscribeOn(TaskPoolScheduler.Default))
+            .Switch();
+        _subscriptions.Add(ToUi(tagOutcomes).Subscribe(OnTagOutcome));
+    }
 
     public ObservableCollection<HubRepoRow> Results { get; } = [];
     public ObservableCollection<HubTagRow> Tags { get; } = [];
@@ -59,37 +105,33 @@ public sealed partial class DockerHubViewModel(DockerHubClient hub, Func<int?> h
 
     private bool CanSearch() => !IsSearching && Query.Trim().Length > 0;
 
+    /// <summary>Starts a search and returns at once; the result arrives on the UI thread when Docker Hub answers.</summary>
     [RelayCommand(CanExecute = nameof(CanSearch))]
-    private async Task SearchAsync()
+    private void Search()
     {
-        _searchCts?.Cancel();
-        using var cts = _searchCts = new CancellationTokenSource();
         IsSearching = true;
         Selected = null;
         Results.Clear();
         AnnounceLists();
         StatusIsBad = false;
         StatusText = Strings.Hub_Searching;
-        try
+        _searches.OnNext(Query);
+    }
+
+    private void OnSearchOutcome(SearchOutcome outcome)
+    {
+        IsSearching = false;
+        if (outcome.Page is { } page)
         {
-            var page = await hub.SearchAsync(Query, ct: cts.Token);
             foreach (var r in page.Items) Results.Add(new HubRepoRow(r));
             AnnounceLists();
             StatusIsBad = false;
             StatusText = page.Items.Count == 0 ? Strings.Hub_NoResults : Strings.Hub_Results.Fmt(page.Total.ToString("N0"));
         }
-        catch (OperationCanceledException)
-        {
-            // Replaced by a newer search.
-        }
-        catch (Exception ex)
+        else
         {
             StatusIsBad = true;
-            StatusText = UserText.Sanitize(ex.Message);
-        }
-        finally
-        {
-            IsSearching = false;
+            StatusText = outcome.Error ?? "";
         }
     }
 
@@ -106,12 +148,16 @@ public sealed partial class DockerHubViewModel(DockerHubClient hub, Func<int?> h
 
     partial void OnSelectedChanged(HubRepoRow? value)
     {
-        _tagsCts?.Cancel();
         _allTags.Clear();
         _tagPage = 0;
         Tags.Clear();
+        IsLoadingTags = false;
+        HasMoreTags = false;
+        TagsError = "";
         RefreshTagMessages();
-        if (value is not null) LoadTagsAsync().SafeFireAndForget(continueOnCapturedContext: true);
+
+        if (value is null) _tagRequests.OnNext(null);   // cancels a request still in flight
+        else RequestTags(1);
     }
 
     /// <summary>With the box ticked, only tags that can run on this server are listed (when the server's Windows build is known).</summary>
@@ -137,40 +183,41 @@ public sealed partial class DockerHubViewModel(DockerHubClient hub, Func<int?> h
     partial void OnTagsErrorChanged(string value) => OnPropertyChanged(nameof(HasTagsError));
 
     [RelayCommand]
-    private Task LoadMoreAsync() => LoadTagsAsync();
-
-    private async Task LoadTagsAsync()
+    private void LoadMore()
     {
-        if (Selected is not { } repo || IsLoadingTags) return;
-        _tagsCts?.Cancel();
-        using var cts = _tagsCts = new CancellationTokenSource();
+        if (CanLoadMore) RequestTags(_tagPage + 1);
+    }
+
+    private void RequestTags(int page)
+    {
+        if (Selected is not { } repo) return;
         IsLoadingTags = true;
         TagsError = "";
-        try
+        _tagRequests.OnNext((repo.Repository, page));
+    }
+
+    private void OnTagOutcome(TagOutcome outcome)
+    {
+        // An answer for an image that is no longer the selected one is dropped.
+        if (Selected is not { } current || current.Repository != outcome.Repository) return;
+
+        IsLoadingTags = false;
+        if (outcome.Result is { } result)
         {
-            var page = await hub.GetTagsAsync(repo.Repository, _tagPage + 1, cts.Token);
-            _tagPage++;
-            _allTags.AddRange(page.Items);
-            HasMoreTags = page.HasMore;
+            _tagPage = outcome.Page;
+            _allTags.AddRange(result.Items);
+            HasMoreTags = result.HasMore;
             Rebuild();
         }
-        catch (OperationCanceledException)
+        else
         {
-            // Another image was selected meanwhile.
-        }
-        catch (Exception ex)
-        {
-            TagsError = UserText.Sanitize(ex.Message);
-        }
-        finally
-        {
-            IsLoadingTags = false;
+            TagsError = outcome.Error ?? "";
         }
     }
 
     private void Rebuild()
     {
-        var build = hostBuild();
+        var build = _hostBuild();
         Tags.Clear();
         foreach (var tag in _allTags)
         {
@@ -194,6 +241,13 @@ public sealed partial class DockerHubViewModel(DockerHubClient hub, Func<int?> h
     private void PullTag(HubTagRow? row)
     {
         if (row is null || Selected is not { } repo) return;
-        pullIt($"{repo.Name}:{row.Name}");
+        _pullIt($"{repo.Name}:{row.Name}");
+    }
+
+    public void Dispose()
+    {
+        _subscriptions.Dispose();
+        _searches.Dispose();
+        _tagRequests.Dispose();
     }
 }
