@@ -1,7 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DockerWinServer.App.ViewModels"
-             xmlns:core="using:DockerWinServer.Core"
+             xmlns:cm="using:DockerWinServer.Core.Models"
+             xmlns:cd="using:DockerWinServer.Core.Dto"
+             xmlns:ct="using:DockerWinServer.Core.Tools"
+             xmlns:am="using:DockerWinServer.App.Models"
              xmlns:ctl="using:DockerWinServer.App.Controls"
              xmlns:res="using:DockerWinServer.Core.Resources"
              x:Class="DockerWinServer.App.Views.ContainerDetailView"
@@ -93,7 +96,7 @@
                             <ScrollViewer x:Name="LogScroller" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding Logs.Lines}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="core:LogLine">
+                                        <DataTemplate x:DataType="cm:LogLine">
                                             <Border Classes="logrow" Classes.warn="{Binding IsWarn}" Classes.error="{Binding IsError}">
                                                 <Grid ColumnDefinitions="Auto,56,*" ColumnSpacing="12" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding TimeText}" Classes="mono muted" FontSize="12.5" Width="68"
@@ -132,7 +135,7 @@
                                 <TextBlock Text="{x:Static res:Strings.Detail_EventTimeline}" Classes="h" FontSize="15" />
                                 <ItemsControl ItemsSource="{Binding Timeline}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="core:HostEvent">
+                                        <DataTemplate x:DataType="cm:HostEvent">
                                             <Grid ColumnDefinitions="64,64,*" ColumnSpacing="10" Margin="0,0,0,10">
                                                 <TextBlock Text="{Binding TimeText}" Classes="mono muted" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="1" Text="{Binding Verb}" Classes="verb" FontSize="13" VerticalAlignment="Center"
@@ -168,7 +171,7 @@
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding EventRows}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="core:ContainerEventRow">
+                                        <DataTemplate x:DataType="cd:ContainerEventRow">
                                             <Border Classes="row">
                                                 <Grid ColumnDefinitions="76,100,*" ColumnSpacing="12">
                                                     <TextBlock Text="{Binding Event.TimeText}" Classes="mono muted" VerticalAlignment="Center" />
@@ -193,7 +196,7 @@
                                 <TextBlock Text="{x:Static res:Strings.Runs_Hint}" Classes="muted small" TextWrapping="Wrap" />
                                 <ItemsControl ItemsSource="{Binding RunBars}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:RunBar">
+                                        <DataTemplate x:DataType="am:RunBar">
                                             <StackPanel Spacing="3" Margin="0,0,0,10">
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <TextBlock Text="{Binding Label}" FontSize="13" />
@@ -266,7 +269,7 @@
                                 <TextBlock Text="{x:Static res:Strings.Inspect_Mounts}" Classes="h" FontSize="15" />
                                 <ItemsControl ItemsSource="{Binding Mounts}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="core:MountDisplay">
+                                        <DataTemplate x:DataType="cd:MountDisplay">
                                             <StackPanel Spacing="2" Margin="0,0,0,8">
                                                 <TextBlock Text="{Binding Source}" Classes="mono" TextWrapping="Wrap" FontSize="13" />
                                                 <TextBlock Classes="muted small" TextWrapping="Wrap">
@@ -325,14 +328,27 @@
                         <TextBlock Text="{x:Static res:Strings.Exec_Shell}" Classes="muted" VerticalAlignment="Center" />
                         <Button Classes="chip" Classes.active="{Binding Exec.IsCmd}" Content="cmd" Command="{Binding Exec.UseCmdCommand}" />
                         <Button Classes="chip" Classes.active="{Binding Exec.IsPowerShell}" Content="PowerShell" Command="{Binding Exec.UsePowerShellCommand}" />
+                        <Button Classes="btn" Margin="12,0,0,0" Content="{x:Static res:Strings.Exec_SessionStart}" Command="{Binding Exec.StartSessionCommand}"
+                                IsVisible="{Binding Exec.IsOneShot}" IsEnabled="{Binding Exec.CanRunHere}" />
+                        <Button Classes="btn" Margin="12,0,0,0" Content="{x:Static res:Strings.Exec_SessionEnd}" Command="{Binding Exec.EndSessionNowCommand}"
+                                IsVisible="{Binding Exec.IsSessionOpen}" />
+                        <TextBlock Text="{Binding Exec.SessionStatus}" Classes="muted small" VerticalAlignment="Center" IsVisible="{Binding Exec.IsSessionOpen}" />
+                        <TextBlock Text="{Binding Exec.SessionEndedText}" Classes="muted small" VerticalAlignment="Center" IsVisible="{Binding Exec.HasSessionEnded}" />
                     </StackPanel>
 
-                    <Border Grid.Row="2" Classes="codebox">
+                    <!-- Interactive session: one shell that stays open -->
+                    <Border Grid.Row="2" Classes="codebox" IsVisible="{Binding Exec.IsSessionOpen}">
+                        <ScrollViewer x:Name="SessionScroller">
+                            <TextBlock Text="{Binding Exec.SessionText}" Classes="mono" FontSize="12.5" TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Row="2" Classes="codebox" IsVisible="{Binding Exec.IsOneShot}">
                         <Panel>
                             <ScrollViewer x:Name="ExecScroller">
                                 <ItemsControl ItemsSource="{Binding Exec.Transcript}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:TranscriptEntry">
+                                        <DataTemplate x:DataType="am:TranscriptEntry">
                                             <StackPanel Spacing="2" Margin="0,0,0,12">
                                                 <TextBlock Classes="mono" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap">
                                                     <Run Text="{Binding Prompt}" />
@@ -369,9 +385,10 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="{x:Static res:Strings.Exec_QuickTitle}" Classes="h" FontSize="15" />
                             <TextBlock Text="{x:Static res:Strings.Exec_QuickHint}" Classes="muted small" />
+                            <TextBlock Text="{x:Static res:Strings.Exec_SessionNote}" Classes="muted small" TextWrapping="Wrap" />
                             <ItemsControl ItemsSource="{Binding Exec.QuickCommands}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="core:QuickCommand">
+                                    <DataTemplate x:DataType="cd:QuickCommand">
                                         <Button Classes="linkbtn" Margin="0,4,0,0" HorizontalAlignment="Left" Content="{Binding Command}"
                                                 FontFamily="Cascadia Mono, Consolas, monospace" FontWeight="Normal" FontSize="12.5"
                                                 Command="{Binding $parent[UserControl].((vm:ContainerDetailViewModel)DataContext).Exec.UseQuickCommand}"
@@ -439,7 +456,7 @@
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding Files.Entries}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="core:DirEntry">
+                                        <DataTemplate x:DataType="cm:DirEntry">
                                             <Border Classes="row">
                                                 <Grid ColumnDefinitions="*,110,130" ColumnSpacing="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">

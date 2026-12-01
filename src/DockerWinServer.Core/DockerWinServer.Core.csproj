@@ -9,11 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="DockerWinServer.Core.Models" />
+    <Using Include="DockerWinServer.Core.Dto" />
+    <Using Include="DockerWinServer.Core.Services" />
+    <Using Include="DockerWinServer.Core.Tools" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Docker.DotNet.Enhanced" Version="4.4.1" />
     <PackageReference Include="Docker.DotNet.Enhanced.NativeHttp" Version="4.4.1" />
     <PackageReference Include="Docker.DotNet.Enhanced.NPipe" Version="4.4.1" />
     <PackageReference Include="ProcessX" Version="2.0.0" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
     <PackageReference Include="VocaDb.ResXFileCodeGenerator" Version="3.2.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

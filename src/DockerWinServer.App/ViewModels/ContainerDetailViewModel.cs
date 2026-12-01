@@ -14,33 +14,6 @@ using DockerWinServer.Core.Resources;
 
 namespace DockerWinServer.App.ViewModels;
 
-/// <summary>An environment variable row. Secret-looking values stay masked until the user reveals them.</summary>
-public sealed partial class EnvRow(EnvVariable variable) : ObservableObject
-{
-    public string Name { get; } = variable.Name;
-    public bool IsSecret { get; } = variable.IsSecret;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DisplayValue), nameof(ButtonText))]
-    public partial bool IsRevealed { get; set; }
-
-    public string DisplayValue => IsSecret && !IsRevealed ? ContainerInspector.MaskedValue : variable.Value;
-    public string ButtonText => IsRevealed ? Strings.Inspect_Hide : Strings.Inspect_Reveal;
-
-    [RelayCommand]
-    private void Toggle() => IsRevealed = !IsRevealed;
-}
-
-/// <summary>A bar in the "Runs" chart: how long one run lasted, relative to the longest.</summary>
-public sealed record RunBar(ContainerRun Run, double Percent)
-{
-    /// <summary>Pixels: the longest run fills most of the 340-wide card.</summary>
-    public double BarWidth => Percent * 2.6;
-    public string Label => Run.Label;
-    public string StartText => Run.StartText;
-    public bool Failed => Run.Failed;
-}
-
 /// <summary>
 /// One container's page: header actions plus Logs, Events, Inspect, Exec, Files and Stats tabs. Streams (logs, events,
 /// stats) run only for the open tab and stop when the page is left.
@@ -310,6 +283,7 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
         _eventSubscription = null;
         Logs.Deactivate();
         Stats.Deactivate();
+        Exec.Close();   // an open shell session does not outlive the page
     }
 
     private async Task LoadAsync()
@@ -339,6 +313,7 @@ public sealed partial class ContainerDetailViewModel : ViewModelBase, IDisposabl
     {
         Container = fresh;
         Exec.Refresh();
+        if (!fresh.IsRunning) Exec.Close();
         Files.Refresh();
         Stats.Refresh();
         if (_active) ActivateTab();

@@ -1,7 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DockerWinServer.App.ViewModels"
-        xmlns:core="using:DockerWinServer.Core"
+        xmlns:cm="using:DockerWinServer.Core.Models"
+        xmlns:cd="using:DockerWinServer.Core.Dto"
+        xmlns:ct="using:DockerWinServer.Core.Tools"
+        xmlns:am="using:DockerWinServer.App.Models"
         xmlns:res="using:DockerWinServer.Core.Resources"
         xmlns:views="using:DockerWinServer.App.Views"
         x:Class="DockerWinServer.App.Views.MainWindow"
@@ -149,21 +152,106 @@
                                     <TextBlock Text="{x:Static res:Strings.Nav_Containers}" Classes="title" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
                                         <Button Classes="chip" Classes.active="{Binding IsFilterAll}" Content="{Binding AllChipText}"
-                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ContainerFilterKind.All}" />
+                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static am:ContainerFilterKind.All}" />
                                         <Button Classes="chip" Classes.active="{Binding IsFilterRunning}" Content="{Binding RunningChipText}"
-                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ContainerFilterKind.Running}" />
+                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static am:ContainerFilterKind.Running}" />
                                         <Button Classes="chip" Classes.active="{Binding IsFilterStopped}" Content="{Binding StoppedChipText}"
-                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ContainerFilterKind.Stopped}" />
+                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static am:ContainerFilterKind.Stopped}" />
                                         <Button Classes="chip" Classes.active="{Binding IsFilterAttention}" Content="{Binding AttentionChipText}"
-                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ContainerFilterKind.Attention}" />
+                                                Command="{Binding SetFilterCommand}" CommandParameter="{x:Static am:ContainerFilterKind.Attention}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Classes="primary" Content="{x:Static res:Strings.Run_Button}"
+                                                Command="{Binding Run.ToggleCommand}" IsEnabled="{Binding IsConnected}" />
                                         <Button Classes="btn" Content="{x:Static res:Strings.Common_Start}" Command="{Binding StartSelectedCommand}" />
                                         <Button Classes="btn" Content="{x:Static res:Strings.Common_Stop}" Command="{Binding StopSelectedCommand}" />
                                         <Button Classes="btn" Content="{x:Static res:Strings.Common_Restart}" Command="{Binding RestartSelectedCommand}" />
                                         <Button Classes="btn danger" Content="{x:Static res:Strings.Containers_Delete}" Command="{Binding AskDeleteCommand}" />
                                     </StackPanel>
                                 </Grid>
+
+                                <!-- Run a container -->
+                                <Border Classes="card" IsVisible="{Binding Run.IsOpen}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{x:Static res:Strings.Run_Title}" Classes="h" />
+
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Image}" Classes="th" />
+                                                <Border Classes="searchbox" MinHeight="34">
+                                                    <TextBox Classes="plain" Text="{Binding Run.Image}" IsEnabled="{Binding Run.CanEdit}"
+                                                             PlaceholderText="{x:Static res:Strings.Run_ImagePlaceholder}"
+                                                             FontFamily="Cascadia Mono, Consolas, monospace" />
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Name}" Classes="th" />
+                                                <Border Classes="searchbox" MinHeight="34">
+                                                    <TextBox Classes="plain" Text="{Binding Run.Name}" IsEnabled="{Binding Run.CanEdit}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Ports}" Classes="th" />
+                                                <Border Classes="searchbox" Padding="8,4">
+                                                    <TextBox Classes="plain" Text="{Binding Run.Ports}" AcceptsReturn="True" Height="74" IsEnabled="{Binding Run.CanEdit}"
+                                                             VerticalContentAlignment="Top" FontFamily="Cascadia Mono, Consolas, monospace" />
+                                                </Border>
+                                                <TextBlock Text="{x:Static res:Strings.Run_PortsHint}" Classes="muted small" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Env}" Classes="th" />
+                                                <Border Classes="searchbox" Padding="8,4">
+                                                    <TextBox Classes="plain" Text="{Binding Run.Env}" AcceptsReturn="True" Height="74" IsEnabled="{Binding Run.CanEdit}"
+                                                             VerticalContentAlignment="Top" FontFamily="Cascadia Mono, Consolas, monospace" />
+                                                </Border>
+                                                <TextBlock Text="{x:Static res:Strings.Run_EnvHint}" Classes="muted small" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{x:Static res:Strings.Run_Volumes}" Classes="th" />
+                                            <Border Classes="searchbox" Padding="8,4">
+                                                <TextBox Classes="plain" Text="{Binding Run.Volumes}" AcceptsReturn="True" Height="60" IsEnabled="{Binding Run.CanEdit}"
+                                                         VerticalContentAlignment="Top" FontFamily="Cascadia Mono, Consolas, monospace" />
+                                            </Border>
+                                            <TextBlock Text="{x:Static res:Strings.Run_VolumesHint}" Classes="muted small" TextWrapping="Wrap" />
+                                        </StackPanel>
+
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Restart}" Classes="th" />
+                                                <ComboBox ItemsSource="{Binding Run.RestartChoices}" SelectedIndex="{Binding Run.RestartIndex}"
+                                                          IsEnabled="{Binding Run.CanEdit}" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Isolation}" Classes="th" />
+                                                <ComboBox ItemsSource="{Binding Run.IsolationChoices}" SelectedIndex="{Binding Run.IsolationIndex}"
+                                                          IsEnabled="{Binding Run.CanEdit}" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="4">
+                                                <TextBlock Text="{x:Static res:Strings.Run_Network}" Classes="th" />
+                                                <Border Classes="searchbox" MinHeight="32">
+                                                    <TextBox Classes="plain" Text="{Binding Run.Network}" IsEnabled="{Binding Run.CanEdit}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Classes="alert bad" IsVisible="{Binding Run.ResultShowsBad}">
+                                            <TextBlock Classes="msg" Text="{Binding Run.ResultText}" TextWrapping="Wrap" />
+                                        </Border>
+                                        <Border Classes="alert info" IsVisible="{Binding Run.ResultIsGood}">
+                                            <TextBlock Classes="msg" Text="{Binding Run.ResultText}" TextWrapping="Wrap" />
+                                        </Border>
+
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Button Classes="primary" Content="{x:Static res:Strings.Run_Start}" Command="{Binding Run.RunCommand}" />
+                                            <Button Classes="btn" Content="{x:Static res:Strings.Pull_Close}" Command="{Binding Run.ToggleCommand}" IsEnabled="{Binding Run.CanEdit}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
 
                                 <!-- Delete confirmation -->
                                 <Border Classes="alert bad" IsVisible="{Binding ShowDeleteConfirm}">
@@ -182,7 +270,7 @@
                                         <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AlertItem">
+                                        <DataTemplate x:DataType="am:AlertItem">
                                             <Border Classes="alert" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}">
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                                     <Panel VerticalAlignment="Center">
@@ -292,9 +380,81 @@
                             <StackPanel Margin="24,20" Spacing="16">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="{x:Static res:Strings.Nav_Images}" Classes="title" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Classes="primary" Content="{x:Static res:Strings.Pull_Button}"
-                                            Command="{Binding Pull.ToggleCommand}" IsEnabled="{Binding IsConnected}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="btn" Content="{x:Static res:Strings.Images_Prune}"
+                                                Command="{Binding ImageActions.AskPruneCommand}" IsEnabled="{Binding IsConnected}" />
+                                        <Button Classes="btn" Content="{x:Static res:Strings.Images_Build}"
+                                                Command="{Binding ImageActions.OpenBuildCommand}" IsEnabled="{Binding IsConnected}" />
+                                        <Button Classes="primary" Content="{x:Static res:Strings.Pull_Button}"
+                                                Command="{Binding Pull.ToggleCommand}" IsEnabled="{Binding IsConnected}" />
+                                    </StackPanel>
                                 </Grid>
+
+                                <!-- Tag, build, prune and the result of image actions -->
+                                <Border Classes="card" IsVisible="{Binding ImageActions.IsTagOpen}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{Binding ImageActions.TagTitle}" Classes="h" />
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                            <Border Classes="searchbox" MinHeight="34">
+                                                <TextBox Classes="plain" Text="{Binding ImageActions.NewName}" FontFamily="Cascadia Mono, Consolas, monospace"
+                                                         PlaceholderText="{x:Static res:Strings.Images_TagPlaceholder}">
+                                                    <TextBox.KeyBindings>
+                                                        <KeyBinding Gesture="Enter" Command="{Binding ImageActions.ApplyTagCommand}" />
+                                                    </TextBox.KeyBindings>
+                                                </TextBox>
+                                            </Border>
+                                            <Button Grid.Column="1" Classes="primary" Content="{x:Static res:Strings.Images_TagAdd}" Command="{Binding ImageActions.ApplyTagCommand}" />
+                                            <Button Grid.Column="2" Classes="btn" Content="{x:Static res:Strings.Pull_Close}" Command="{Binding ImageActions.ClosePanelCommand}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card" IsVisible="{Binding ImageActions.IsBuildOpen}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{x:Static res:Strings.Images_Build}" Classes="h" />
+                                        <TextBlock Text="{x:Static res:Strings.Images_BuildHelp}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <Button Classes="btn" Content="{x:Static res:Strings.Images_BuildFolder}" Command="{Binding ImageActions.PickFolderCommand}"
+                                                    IsEnabled="{Binding ImageActions.CanEdit}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ImageActions.BuildFolderText}" Classes="mono" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                            <Border Classes="searchbox" MinHeight="34">
+                                                <TextBox Classes="plain" Text="{Binding ImageActions.BuildName}" IsEnabled="{Binding ImageActions.CanEdit}"
+                                                         PlaceholderText="{x:Static res:Strings.Images_BuildName}" FontFamily="Cascadia Mono, Consolas, monospace" />
+                                            </Border>
+                                            <Button Grid.Column="1" Classes="primary" Content="{x:Static res:Strings.Images_BuildStart}" Command="{Binding ImageActions.StartBuildCommand}" />
+                                            <Button Grid.Column="2" Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding ImageActions.CancelCommand}"
+                                                    IsVisible="{Binding ImageActions.IsBusy}" />
+                                            <Button Grid.Column="3" Classes="btn" Content="{x:Static res:Strings.Pull_Close}" Command="{Binding ImageActions.ClosePanelCommand}"
+                                                    IsEnabled="{Binding ImageActions.CanEdit}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="alert bad" IsVisible="{Binding ImageActions.IsPruneOpen}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Classes="msg" Text="{x:Static res:Strings.Images_PruneAsk}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                            <Button Classes="btn danger" Content="{x:Static res:Strings.Images_Prune}" Command="{Binding ImageActions.ConfirmPruneCommand}" />
+                                            <Button Classes="btn" Content="{x:Static res:Strings.Common_Cancel}" Command="{Binding ImageActions.ClosePanelCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <ProgressBar IsIndeterminate="True" IsVisible="{Binding ImageActions.IsBusy}" />
+                                <Border Classes="alert bad" IsVisible="{Binding ImageActions.StatusShowsBad}">
+                                    <TextBlock Classes="msg" Text="{Binding ImageActions.StatusText}" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Classes="alert info" IsVisible="{Binding ImageActions.StatusShowsGood}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="msg" Text="{Binding ImageActions.StatusText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="codebox" IsVisible="{Binding ImageActions.HasLog}">
+                                    <TextBlock Text="{Binding ImageActions.Log}" Classes="mono" FontSize="12" TextWrapping="Wrap" MaxHeight="160" />
+                                </Border>
 
                                 <!-- Pull an image -->
                                 <Border Classes="card" IsVisible="{Binding Pull.IsOpen}">
@@ -357,7 +517,7 @@
                                             <Panel>
                                                 <ListBox Classes="table" ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}">
                                                     <ListBox.ItemTemplate>
-                                                        <DataTemplate x:DataType="core:ImageItem">
+                                                        <DataTemplate x:DataType="cm:ImageItem">
                                                             <Grid ColumnDefinitions="2.6*,1.2*,80,1.3*" ColumnSpacing="12">
                                                                 <StackPanel VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -381,13 +541,19 @@
                                     </Border>
 
                                     <!-- Selected image: what its build means on this host -->
-                                    <Border Grid.Column="1" Classes="card" Width="340" VerticalAlignment="Top" IsVisible="{Binding HasImageDetail}">
+                                    <Border Grid.Column="1" Classes="card" Width="340" VerticalAlignment="Top" IsVisible="{Binding HasSelectedImage}">
                                         <StackPanel Spacing="12">
                                             <TextBlock Text="{Binding ImageDetailTitle}" Classes="h" TextWrapping="Wrap" />
+                                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                                <Button Classes="primary" Content="{x:Static res:Strings.Images_Run}" Command="{Binding RunSelectedImageCommand}" />
+                                                <Button Classes="btn" Content="{x:Static res:Strings.Images_Tag}" Command="{Binding ImageActions.OpenTagCommand}" />
+                                                <Button Classes="btn" Content="{x:Static res:Strings.Images_Push}" Command="{Binding ImageActions.PushCommand}" />
+                                                <Button Classes="btn danger" Content="{x:Static res:Strings.Images_Remove}" Command="{Binding ImageActions.RemoveCommand}" />
+                                            </WrapPanel>
                                             <Border Classes="alert bad" IsVisible="{Binding ImageDetailIsBad}">
                                                 <TextBlock Classes="msg" Text="{Binding ImageDetailText}" TextWrapping="Wrap" />
                                             </Border>
-                                            <Border Classes="alert info" IsVisible="{Binding !ImageDetailIsBad}">
+                                            <Border Classes="alert info" IsVisible="{Binding ImageDetailIsGood}">
                                                 <TextBlock Classes="msg" Text="{Binding ImageDetailText}" TextWrapping="Wrap" />
                                             </Border>
                                         </StackPanel>
@@ -403,13 +569,13 @@
                                     <TextBlock Text="{x:Static res:Strings.Nav_Volumes}" Classes="title" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
                                         <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterAll}" Content="{Binding Volumes.AllChipText}"
-                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.All}" />
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static cm:VolumeFilterKind.All}" />
                                         <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterVolumes}" Content="{Binding Volumes.VolumesChipText}"
-                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Volumes}" />
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static cm:VolumeFilterKind.Volumes}" />
                                         <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterBinds}" Content="{Binding Volumes.BindsChipText}"
-                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Binds}" />
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static cm:VolumeFilterKind.Binds}" />
                                         <Button Classes="chip" Classes.active="{Binding Volumes.IsFilterUnused}" Content="{Binding Volumes.UnusedChipText}"
-                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static core:VolumeFilterKind.Unused}" />
+                                                Command="{Binding Volumes.SetFilterCommand}" CommandParameter="{x:Static cm:VolumeFilterKind.Unused}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                         <Button Classes="primary" Content="{x:Static res:Strings.Volumes_Create}" Command="{Binding Volumes.ToggleCreateCommand}" />
@@ -451,7 +617,7 @@
                                             <Panel>
                                                 <ListBox Classes="table" ItemsSource="{Binding Volumes.Items}" SelectedItem="{Binding Volumes.Selected}">
                                                     <ListBox.ItemTemplate>
-                                                        <DataTemplate x:DataType="core:VolumeItem">
+                                                        <DataTemplate x:DataType="cm:VolumeItem">
                                                             <Grid ColumnDefinitions="2.6*,110,90,1.4*" ColumnSpacing="12">
                                                                 <StackPanel VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -508,13 +674,13 @@
                                     <TextBlock Text="{x:Static res:Strings.Nav_Networks}" Classes="title" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
                                         <Button Classes="chip" Classes.active="{Binding Networks.IsFilterAll}" Content="{Binding Networks.AllChipText}"
-                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.All}" />
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static cm:NetworkFilterKind.All}" />
                                         <Button Classes="chip" Classes.active="{Binding Networks.IsFilterNat}" Content="{Binding Networks.NatChipText}"
-                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.Nat}" />
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static cm:NetworkFilterKind.Nat}" />
                                         <Button Classes="chip" Classes.active="{Binding Networks.IsFilterTransparent}" Content="{Binding Networks.TransparentChipText}"
-                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.Transparent}" />
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static cm:NetworkFilterKind.Transparent}" />
                                         <Button Classes="chip" Classes.active="{Binding Networks.IsFilterL2}" Content="{Binding Networks.L2ChipText}"
-                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static core:NetworkFilterKind.L2Bridge}" />
+                                                Command="{Binding Networks.SetFilterCommand}" CommandParameter="{x:Static cm:NetworkFilterKind.L2Bridge}" />
                                     </StackPanel>
                                 </Grid>
 
@@ -532,7 +698,7 @@
                                             </Border>
                                             <ItemsControl ItemsSource="{Binding Networks.Items}">
                                                 <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="core:NetworkItem">
+                                                    <DataTemplate x:DataType="cm:NetworkItem">
                                                         <Border Classes="row">
                                                             <Grid ColumnDefinitions="2*,1*,1.4*,1.2*,90" ColumnSpacing="12">
                                                                 <StackPanel VerticalAlignment="Center">
@@ -664,7 +830,7 @@
                                                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:ProjectChip">
+                                                            <DataTemplate x:DataType="am:ProjectChip">
                                                                 <Button Classes="chip" Classes.active="{Binding Active}" Content="{Binding Name}"
                                                                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Logs.SetScopeProjectCommand}"
                                                                         CommandParameter="{Binding Name}" />
@@ -694,7 +860,7 @@
                                             <ScrollViewer x:Name="LogScroller" HorizontalScrollBarVisibility="Disabled">
                                                 <ItemsControl ItemsSource="{Binding Logs.Lines}">
                                                     <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="core:LogLine">
+                                                        <DataTemplate x:DataType="cm:LogLine">
                                                             <Border Classes="logrow" Classes.warn="{Binding IsWarn}" Classes.error="{Binding IsError}">
                                                                 <Grid ColumnDefinitions="68,112,56,*" ColumnSpacing="12" VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding TimeText}" Classes="mono muted" FontSize="12.5" />
@@ -738,7 +904,7 @@
                                                 <TextBlock Text="{x:Static res:Strings.Events_Title}" Classes="h" FontSize="15" />
                                                 <ItemsControl ItemsSource="{Binding Logs.Events}">
                                                     <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="core:HostEvent">
+                                                        <DataTemplate x:DataType="cm:HostEvent">
                                                             <Grid ColumnDefinitions="64,64,*" ColumnSpacing="10" Margin="0,0,0,10">
                                                                 <TextBlock Text="{Binding TimeText}" Classes="mono muted" VerticalAlignment="Center" />
                                                                 <TextBlock Grid.Column="1" Text="{Binding Verb}" Classes="verb" FontSize="13" VerticalAlignment="Center"
@@ -801,7 +967,7 @@
                                         <Panel>
                                             <ListBox Classes="table" ItemsSource="{Binding Compose.Stacks}" SelectedItem="{Binding Compose.SelectedStack}">
                                                 <ListBox.ItemTemplate>
-                                                    <DataTemplate x:DataType="core:StackItem">
+                                                    <DataTemplate x:DataType="cm:StackItem">
                                                         <Grid ColumnDefinitions="28,1.2*,1.4*,3*,70" ColumnSpacing="12">
                                                             <Ellipse Classes="dot" Classes.on="{Binding IsRunning}" HorizontalAlignment="Left" />
                                                             <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
@@ -858,7 +1024,7 @@
                                         </StackPanel>
                                         <ItemsControl ItemsSource="{Binding Checks}">
                                             <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="core:ReadinessCheck">
+                                                <DataTemplate x:DataType="cm:ReadinessCheck">
                                                     <Border Classes="row">
                                                         <Grid ColumnDefinitions="*,*,130" ColumnSpacing="16">
                                                             <StackPanel VerticalAlignment="Center">
@@ -938,6 +1104,55 @@
                                             <TextBlock Grid.Row="5" Text="{x:Static res:Strings.Engine_Images}" Classes="muted" Margin="0,3" />
                                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding EngineImageCount}" Margin="0,3" />
                                         </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Registries -->
+                                <Border Classes="card">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{x:Static res:Strings.Registry_Title}" Classes="h" />
+                                        <TextBlock Text="{x:Static res:Strings.Registry_Help}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+
+                                        <ItemsControl ItemsSource="{Binding Registries.Logins}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="am:RegistryRow">
+                                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                                        <Button Grid.Column="1" Classes="linkbtn" Content="{x:Static res:Strings.Registry_SignOut}"
+                                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Registries.SignOutCommand}"
+                                                                CommandParameter="{Binding}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{x:Static res:Strings.Registry_None}" Classes="muted" FontSize="13" IsVisible="{Binding Registries.HasNoLogins}" />
+
+                                        <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="8">
+                                            <Border Classes="searchbox" MinHeight="34">
+                                                <TextBox Classes="plain" Text="{Binding Registries.Server}" IsEnabled="{Binding Registries.CanEdit}"
+                                                         PlaceholderText="{x:Static res:Strings.Registry_ServerPlaceholder}" />
+                                            </Border>
+                                            <Border Grid.Column="1" Classes="searchbox" MinHeight="34">
+                                                <TextBox Classes="plain" Text="{Binding Registries.Username}" IsEnabled="{Binding Registries.CanEdit}"
+                                                         PlaceholderText="{x:Static res:Strings.Registry_User}" />
+                                            </Border>
+                                            <Border Grid.Column="2" Classes="searchbox" MinHeight="34">
+                                                <TextBox Classes="plain" Text="{Binding Registries.Secret}" PasswordChar="•" IsEnabled="{Binding Registries.CanEdit}"
+                                                         PlaceholderText="{x:Static res:Strings.Registry_Secret}">
+                                                    <TextBox.KeyBindings>
+                                                        <KeyBinding Gesture="Enter" Command="{Binding Registries.SignInCommand}" />
+                                                    </TextBox.KeyBindings>
+                                                </TextBox>
+                                            </Border>
+                                            <Button Grid.Column="3" Classes="primary" Content="{x:Static res:Strings.Registry_SignIn}" Command="{Binding Registries.SignInCommand}"
+                                                    IsEnabled="{Binding IsConnected}" />
+                                        </Grid>
+                                        <Border Classes="alert bad" IsVisible="{Binding Registries.MessageIsBad}">
+                                            <TextBlock Classes="msg" Text="{Binding Registries.Message}" TextWrapping="Wrap" />
+                                        </Border>
+                                        <Border Classes="alert info" IsVisible="{Binding Registries.MessageIsGood}">
+                                            <TextBlock Classes="msg" Text="{Binding Registries.Message}" TextWrapping="Wrap" />
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 

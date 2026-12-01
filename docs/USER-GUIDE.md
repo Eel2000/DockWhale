@@ -15,6 +15,7 @@ address in Settings.
 
 ## Containers
 
+- **Run container** opens a form: image, name (optional), ports, folders and volumes, environment variables, restart policy, isolation and network. Type one entry per line. Mistakes are listed before anything is sent to Docker, and a failed start is explained in plain words (image missing, name taken, port busy).
 - Click a **name** to open its page.
 - Tick rows and use **Start / Stop / Restart / Delete** at the top. Deleting asks for confirmation.
 - Banners warn about restart loops and containers that cannot start (for example an image built for a
@@ -28,7 +29,7 @@ address in Settings.
 | Logs | Read the live log. Filter by level, search (tick **Regex** for patterns), hide timestamps, pause to read. "Why did this exit?" shows the exit code and the last error. |
 | Events | See each run and how it ended, the event table, restart-loop warnings and health status. |
 | Inspect | Check image, isolation, credential spec, restart policy, network, mounts and environment. Click **Reveal** to see a secret value. **Copy** copies the raw JSON (secrets stay masked). |
-| Exec | Run a command in `cmd` or PowerShell. Each command runs separately, so `cd` does not carry over. |
+| Exec | Run a command in `cmd` or PowerShell. Each command runs separately, so `cd` does not carry over. For a shell that remembers, press **Start session**: `cd` and variables carry over until you **End session** or leave the page. Full-screen programs (vim, top) do not work. |
 | Files | Browse folders, **Copy from this PC**, **Copy to this PC**, **New folder**, edit small text files and **Save**. Changes are lost when the container is recreated. |
 | Stats | Live CPU, memory and network for 5 minutes or 1 hour. History is kept only while DockWhale is open. |
 
@@ -39,7 +40,10 @@ Exec, Files and Stats need a running container.
 - The banner explains this host's Windows build and the process-isolation rule.
 - **Pull image**: type a name such as `mcr.microsoft.com/windows/servercore:ltsc2022` (no tag means `latest`).
   For official Windows tags DockWhale tells you before downloading whether the image will run on this server.
-  Private registries that need a sign-in are not supported yet.
+  For a private image, sign in to its registry under Settings first.
+- **Run**, **Tag**, **Push** and **Remove** appear when you select an image. Run opens the Containers form with the image filled in. Tag adds another name; push sends the image to the registry named in it (you must be signed in to that registry).
+- **Build image**: choose a folder that contains a `Dockerfile`, give the image a name and press Build. Files listed in `.dockerignore` are left out. The build output is shown as it runs, and you can cancel.
+- **Remove unused** deletes every image no container uses, after asking.
 
 ## Volumes and Networks
 
@@ -61,6 +65,8 @@ Shows whether Docker Compose is installed and offers to install the latest relea
 A checklist of what the server needs to run containers, with a plain-words fix for each problem.
 
 ## Settings
+
+**Registries**: sign in to Docker Hub (leave the address empty) or another registry such as `myregistry.azurecr.io` or `ghcr.io`, with a username and a password or access token. The registry itself checks the sign-in, and it is only saved if it is accepted. Passwords and tokens are encrypted for your Windows account and never shown again. Sign out removes them.
 
 Theme (system, light, dark), engine details and the connection to another server.
 

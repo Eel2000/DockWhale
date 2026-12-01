@@ -19,6 +19,7 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly DockerService _docker = new();
     private readonly AppSettings _settings = AppSettings.Load();
+    private readonly RegistryStore _registryStore = new();
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
     private IDisposable? _live;
 
@@ -36,7 +37,11 @@ public partial class MainViewModel : ViewModelBase
         Volumes = new VolumesViewModel(_docker, () => _allContainers, work => Guard(work));
         Networks = new NetworksViewModel(_docker, work => Guard(work));
         Logs = new LogsViewModel(_docker, () => _allContainers, () => IsConnected, work => Guard(work));
-        Pull = new PullImageViewModel(_docker, () => Engine?.HostBuild, LoadAllAsync, name => _allImages.FirstOrDefault(i => i.FullName == name));
+        Pull = new PullImageViewModel(_docker, () => Engine?.HostBuild, LoadAllAsync, name => _allImages.FirstOrDefault(i => i.FullName == name), _registryStore);
+        Run = new RunContainerViewModel(_docker, LoadAllAsync);
+        ImageActions = new ImageActionsViewModel(_docker, _registryStore, () => SelectedImage, LoadAllAsync);
+        Registries = new RegistriesViewModel(_docker, _registryStore);
+        Registries.Reload();
 
         ThemeIndex = _settings.Theme switch { "light" => 1, "dark" => 2, _ => 0 };
         ApplyTheme();
@@ -117,6 +122,18 @@ public partial class MainViewModel : ViewModelBase
     public NetworksViewModel Networks { get; }
     public LogsViewModel Logs { get; }
     public PullImageViewModel Pull { get; }
+    public RunContainerViewModel Run { get; }
+    public ImageActionsViewModel ImageActions { get; }
+    public RegistriesViewModel Registries { get; }
+
+    /// <summary>Opens the Run form on the Containers page with the selected image filled in.</summary>
+    [RelayCommand]
+    private void RunSelectedImage()
+    {
+        if (SelectedImage is not { } image) return;
+        SelectedTab = Pages.Containers;
+        Run.Open(image.FullName);
+    }
 
     [RelayCommand]
     private void OpenSettings() => SelectedTab = Pages.Settings;
@@ -322,16 +339,18 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial bool HasNoImages { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasImageDetail), nameof(ImageDetailTitle), nameof(ImageDetailText), nameof(ImageDetailIsBad))]
+    [NotifyPropertyChangedFor(nameof(HasImageDetail), nameof(ImageDetailTitle), nameof(ImageDetailText), nameof(ImageDetailIsBad), nameof(ImageDetailIsGood), nameof(HasSelectedImage))]
     public partial ImageItem? SelectedImage { get; set; }
 
     /// <summary>The explanatory banner: this host's build and the rule for process isolation.</summary>
     public string ImagesBanner => Engine?.HostBuild is { } build ? Strings.Images_HostBanner.Fmt(build) : "";
     public bool HasImagesBanner => Engine?.HostBuild is not null;
 
+    public bool HasSelectedImage => SelectedImage is not null;
     public bool HasImageDetail => SelectedImage is { HasRuns: true };
     public string ImageDetailTitle => SelectedImage?.FullName ?? "";
     public bool ImageDetailIsBad => SelectedImage is { Runs: ImageRuns.NeedsHyperV or ImageRuns.Unsupported };
+    public bool ImageDetailIsGood => HasImageDetail && !ImageDetailIsBad;
 
     public string ImageDetailText => SelectedImage?.AdviceText(Engine?.HostBuild) ?? "";
 

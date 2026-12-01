@@ -26,15 +26,15 @@ credential specs and Windows paths.
 | Area | What you can do |
 | --- | --- |
 | **First run** | Detects an existing Docker engine. If there is none, offers to install the free Docker Engine and turn on the Windows Containers feature, or to connect to another server. |
-| **Containers** | Grouped by Compose project. Start, stop, restart, delete. Banners for restart loops and containers that cannot start. Isolation and "image vs host" columns. |
+| **Containers** | Grouped by Compose project. **Run** a new container from a form (image, name, ports, folders and volumes, environment, restart policy, isolation, network). Start, stop, restart, delete. Banners for restart loops and containers that cannot start. Isolation and "image vs host" columns. |
 | **Container page** | Click a name to open **Logs**, **Events**, **Inspect**, **Exec**, **Files** and **Stats** tabs (see below). |
-| **Images** | See which images run on this host (build matching rules for process and Hyper-V isolation). **Pull** images with live progress. Remove images. |
+| **Images** | See which images run on this host (build matching rules for process and Hyper-V isolation). **Pull** with live progress, **tag**, **push**, **build** from a folder with a Dockerfile, remove, remove unused. Sign in to private registries under Settings. |
 | **Volumes** | Sizes, bind mounts vs named volumes, unused volumes, create and prune. |
 | **Networks** | List and create networks (nat, transparent, l2bridge, overlay, l2tunnel). |
 | **Logs & Events** | One merged live log across every container, search, errors-only, last 15 minutes, pause, export, host event timeline and restart-loop detection. |
 | **Stacks** | Detects Docker Compose and installs the latest release when it is missing (the version is looked up at install time, never hard-coded). |
 | **Health** | A readiness checklist for the server (Windows features, engine, build compatibility). |
-| **Settings** | Light, dark or system theme, engine details, connection to another server. |
+| **Settings** | Registry sign-ins (Docker Hub and others, stored encrypted), light, dark or system theme, engine details, connection to another server. |
 
 ### The container page
 
@@ -43,7 +43,7 @@ credential specs and Windows paths.
 - **Events**: bar chart of runs, event table, restart-loop banner, health-check status.
 - **Inspect**: image, isolation, credential spec, restart policy, network, mounts, environment
   (secret-looking values hidden until you click Reveal) and the raw JSON with secrets masked.
-- **Exec**: run a command in `cmd` or PowerShell inside the container. Each command runs on its own.
+- **Exec**: run a command in `cmd` or PowerShell inside the container, one at a time, or start an **interactive session** that stays open so `cd` and variables carry over (no full-screen programs such as vim).
 - **Files**: browse folders, copy files in and out, create folders, edit small text files in place.
 - **Stats**: live CPU, memory and network charts over 5 minutes or 1 hour (history is kept while the app is open).
 
@@ -120,7 +120,7 @@ tests/DockerWinServer.Tests  xUnit tests for the logic and for UI hygiene (strin
 docs/                      User guide, architecture, release notes.
 ```
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/USER-GUIDE.md](docs/USER-GUIDE.md).
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/USER-GUIDE.md](docs/USER-GUIDE.md) and the plan in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Built with
 

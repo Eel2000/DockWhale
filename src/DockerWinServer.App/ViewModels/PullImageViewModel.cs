@@ -11,7 +11,7 @@ using DockerWinServer.Core.Resources;
 namespace DockerWinServer.App.ViewModels;
 
 /// <summary>The "Pull image" panel on the Images page: name box, host hint, live progress, result.</summary>
-public sealed partial class PullImageViewModel(DockerService docker, Func<int?> hostBuild, Func<Task> reload, Func<string, ImageItem?> findImage) : ViewModelBase
+public sealed partial class PullImageViewModel(DockerService docker, Func<int?> hostBuild, Func<Task> reload, Func<string, ImageItem?> findImage, RegistryStore? registries = null) : ViewModelBase
 {
     private CancellationTokenSource? _cts;
 
@@ -113,7 +113,7 @@ public sealed partial class PullImageViewModel(DockerService docker, Func<int?> 
 
         try
         {
-            await docker.PullImageAsync(image, report, cts.Token);
+            await docker.PullImageAsync(image, report, registries?.Find(RegistryNames.ServerFor(image.Repository)), cts.Token);
             await reload();
             ResultIsBad = false;
             ResultText = DoneText(image);
